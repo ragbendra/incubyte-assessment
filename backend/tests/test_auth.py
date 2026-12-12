@@ -24,9 +24,9 @@ def unique_email() -> str:
 
 def email_with_length(length: int) -> str:
     if length == 254:
-        return f"{'a' * 64}@{'b' * 63}.{'c' * 63}.{'d' * 57}.com"
+        return f"{uuid4().hex}{'a' * 32}@{'b' * 63}.{'c' * 63}.{'d' * 57}.com"
     if length == 255:
-        return f"{'a' * 64}@{'b' * 63}.{'c' * 63}.{'d' * 58}.com"
+        return f"{uuid4().hex}{'a' * 32}@{'b' * 63}.{'c' * 63}.{'d' * 58}.com"
     raise ValueError("Only the email boundary lengths used by these tests are supported")
 
 
@@ -111,7 +111,7 @@ def test_register_rejects_a_role_in_the_request_body() -> None:
         ("not-an-email", "correct-password"),
         ("nul\x00@example.com", "correct-password"),
         (email_with_length(255), "correct-password"),
-        (unique_email(), "too-short"),
+        (unique_email(), "abcdefg"),
         (unique_email(), "a" * 129),
         (unique_email(), "contains\x00nul"),
     ],

@@ -11,7 +11,22 @@ class ServiceUnavailableError(Exception):
     pass
 
 
+class ApiError(Exception):
+    def __init__(self, status_code: int, code: str, message: str) -> None:
+        self.status_code = status_code
+        self.code = code
+        self.message = message
+
+
 def install_error_handlers(app: FastAPI) -> None:
+    @app.exception_handler(ApiError)
+    async def api_error_handler(request: Request, exception: ApiError) -> JSONResponse:
+        return error_response(
+            status_code=exception.status_code,
+            code=exception.code,
+            message=exception.message,
+        )
+
     @app.exception_handler(RequestValidationError)
     async def validation_error_handler(
         request: Request, exception: RequestValidationError

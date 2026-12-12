@@ -1,4 +1,4 @@
 .PHONY: test
 
 test:
-	uv run --project backend --group dev pytest
+	cd backend && uv run --group dev pytest

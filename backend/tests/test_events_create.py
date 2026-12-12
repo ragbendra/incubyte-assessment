@@ -29,7 +29,7 @@ def create_admin_token(app_client: TestClient) -> str:
     )
     assert registration.status_code == 201
 
-    engine = create_engine("postgresql+psycopg://almanac:test-password@localhost:5432/almanac")
+    engine = create_engine("postgresql+psycopg://almanac:test-password@localhost:5432/almanac_test")
     try:
         with engine.begin() as connection:
             connection.execute(

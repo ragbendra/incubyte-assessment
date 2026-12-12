@@ -1,5 +1,5 @@
 import re
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from decimal import Decimal
 from typing import Literal
 
@@ -11,6 +11,7 @@ from pydantic import (
     StrictInt,
     field_serializer,
     field_validator,
+    model_validator,
 )
 
 CODE_PATTERN = re.compile(r"[A-Z0-9-]{3,20}", re.ASCII)
@@ -125,3 +126,43 @@ class EventResponse(BaseModel):
     @field_serializer("starts_at")
     def serialize_starts_at(self, starts_at: datetime) -> str:
         return starts_at.astimezone(UTC).isoformat()
+
+
+class EventSearchQuery(BaseModel):
+    q: str | None = Field(default=None, max_length=100)
+    name: str | None = Field(default=None, max_length=100)
+    venue: str | None = Field(default=None, max_length=100)
+    category: Literal["concert", "conference", "sports", "theatre"] | None = None
+    date_from: date | None = None
+    date_to: date | None = None
+    price_min: str | None = None
+    price_max: str | None = None
+
+    @field_validator("price_min", "price_max")
+    @classmethod
+    def validate_price(cls, value: str | None) -> str | None:
+        if value is not None and not PRICE_PATTERN.fullmatch(value):
+            raise ValueError(
+                "Price must have up to 7 whole digits and 2 decimal places"
+            )
+        return value
+
+    @model_validator(mode="after")
+    def validate_ranges(self) -> "EventSearchQuery":
+        if (
+            self.date_from is not None
+            and self.date_to is not None
+            and self.date_from > self.date_to
+        ):
+            raise ValueError("date_from must not be after date_to")
+        if (
+            self.price_min is not None
+            and self.price_max is not None
+            and Decimal(self.price_min) > Decimal(self.price_max)
+        ):
+            raise ValueError("price_min must not be above price_max")
+        return self
+
+
+class EventListResponse(BaseModel):
+    items: list[EventResponse]

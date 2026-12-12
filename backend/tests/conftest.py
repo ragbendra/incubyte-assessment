@@ -6,12 +6,14 @@ from typing import Any
 
 import pytest
 from alembic.config import Config
+from argon2 import PasswordHasher
 from fastapi.testclient import TestClient
 from httpx import Response
 from sqlalchemy import create_engine, text
-from sqlalchemy.engine import URL, make_url
+from sqlalchemy.engine import URL, Engine, make_url
 
 from alembic import command
+from app import auth
 from app.clock import FixedClock
 
 DEFAULT_DATABASE_URL = (
@@ -38,6 +40,7 @@ TEST_DATABASE_NAME = TEST_DATABASE_URL.database or "almanac_test"
 
 os.environ["DATABASE_URL"] = TEST_DATABASE_URL.render_as_string(hide_password=False)
 os.environ.setdefault("JWT_SECRET", "stage-one-test-secret-that-is-at-least-32-bytes")
+auth.password_hasher = PasswordHasher(time_cost=1, memory_cost=1_024, parallelism=1)
 
 
 def ensure_test_database() -> None:
@@ -66,10 +69,16 @@ def migrate_database() -> None:
     command.upgrade(config, "head")
 
 
-@pytest.fixture(autouse=True)
-def clean_tables() -> None:
+@pytest.fixture(scope="session")
+def test_engine() -> Iterator[Engine]:
     engine = create_engine(TEST_DATABASE_URL)
-    with engine.begin() as connection:
+    yield engine
+    engine.dispose()
+
+
+@pytest.fixture(autouse=True)
+def clean_tables(test_engine: Engine) -> None:
+    with test_engine.begin() as connection:
         names = (
             connection.execute(
                 text(
@@ -83,7 +92,6 @@ def clean_tables() -> None:
         if names:
             quoted = ", ".join(f'"{name}"' for name in names)
             connection.execute(text(f"TRUNCATE {quoted} RESTART IDENTITY CASCADE"))
-    engine.dispose()
 
 
 class Api:

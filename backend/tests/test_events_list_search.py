@@ -19,13 +19,18 @@ def event_payload(index: int, **changes: object) -> dict[str, object]:
 
 
 def create_event(api: Api, index: int, **changes: object) -> dict[str, object]:
+    token = getattr(api, "_admin_token", None)
+    if token is None:
+        token = api.admin_token()
+        api._admin_token = token  # type: ignore[attr-defined]
     response = api.client.post(
         "/api/events",
-        headers=api.authorization(api.admin_token(f"admin-{index}@example.com")),
+        headers=api.authorization(token),
         json=event_payload(index, **changes),
     )
     assert response.status_code == 201
-    return response.json()
+    result: dict[str, object] = response.json()
+    return result
 
 
 def list_events(
@@ -35,7 +40,8 @@ def list_events(
         _, token = api.user_token()
     response = api.client.get(path, headers=api.authorization(token))
     assert response.status_code == 200
-    return response.json()["items"]
+    items: list[dict[str, object]] = response.json()["items"]
+    return items
 
 
 def test_list_requires_authentication_before_returning_events(api: Api) -> None:
@@ -99,7 +105,9 @@ def test_search_matches_q_name_and_venue_case_insensitively_with_literal_wildcar
 
 
 @pytest.mark.parametrize("parameter", ["q", "name", "venue"])
-def test_search_treats_a_blank_text_filter_as_no_filter(api: Api, parameter: str) -> None:
+def test_search_treats_a_blank_text_filter_as_no_filter(
+    api: Api, parameter: str
+) -> None:
     create_event(api, 1)
     create_event(api, 2)
 

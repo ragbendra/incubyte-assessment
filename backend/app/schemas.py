@@ -1,3 +1,4 @@
+import re
 from datetime import UTC, datetime
 from decimal import Decimal
 from typing import Literal
@@ -11,6 +12,9 @@ from pydantic import (
     field_serializer,
     field_validator,
 )
+
+CODE_PATTERN = re.compile(r"[A-Z0-9-]{3,20}", re.ASCII)
+PRICE_PATTERN = re.compile(r"\d{1,7}(\.\d{1,2})?", re.ASCII)
 
 
 class AuthRequest(BaseModel):
@@ -66,7 +70,7 @@ class EventCreateRequest(BaseModel):
     @classmethod
     def normalize_code(cls, value: str) -> str:
         value = value.strip().upper()
-        if not 3 <= len(value) <= 20 or not value.replace("-", "").isalnum():
+        if not CODE_PATTERN.fullmatch(value):
             raise ValueError("Code must be 3 to 20 letters, digits, or hyphens")
         return value
 
@@ -78,30 +82,28 @@ class EventCreateRequest(BaseModel):
             raise ValueError("Text must be 1 to 120 characters without NUL characters")
         return value
 
+    @field_validator("starts_at", mode="before")
+    @classmethod
+    def require_iso_string(cls, value: object) -> object:
+        if not isinstance(value, str):
+            raise ValueError("Start time must be an ISO-8601 string")  # noqa: TRY004
+        return value
+
     @field_validator("starts_at")
     @classmethod
-    def require_future_aware_start(cls, value: datetime) -> datetime:
+    def require_aware_start(cls, value: datetime) -> datetime:
         if value.tzinfo is None or value.utcoffset() is None:
             raise ValueError("Start time must include a timezone")
-        if value <= datetime.now(UTC):
-            raise ValueError("Start time must be in the future")
         return value.astimezone(UTC)
 
     @field_validator("price")
     @classmethod
     def validate_price(cls, value: str) -> str:
-        whole, dot, fraction = value.partition(".")
-        if (
-            not whole.isdigit()
-            or len(whole) > 7
-            or (dot and (not fraction.isdigit() or len(fraction) > 2))
-        ):
-            raise ValueError("Price must have up to 7 whole digits and 2 decimal places")
+        if not PRICE_PATTERN.fullmatch(value):
+            raise ValueError(
+                "Price must have up to 7 whole digits and 2 decimal places"
+            )
         return value
-
-    @property
-    def decimal_price(self) -> Decimal:
-        return Decimal(self.price)
 
 
 class EventResponse(BaseModel):
@@ -122,4 +124,4 @@ class EventResponse(BaseModel):
 
     @field_serializer("starts_at")
     def serialize_starts_at(self, starts_at: datetime) -> str:
-        return starts_at.isoformat()
+        return starts_at.astimezone(UTC).isoformat()

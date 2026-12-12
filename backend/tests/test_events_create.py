@@ -1,63 +1,18 @@
-from datetime import UTC, datetime
-from uuid import uuid4
+from datetime import timedelta
 
 import pytest
-from fastapi.testclient import TestClient
-from httpx import Response
-from sqlalchemy import create_engine, text
+from conftest import FIXED_NOW, Api
 
-from app.main import create_app
-
-
-def client() -> TestClient:
-    return TestClient(create_app())
-
-
-def unique_email() -> str:
-    return f"admin-{uuid4()}@example.com"
-
-
-def unique_code() -> str:
-    return f"EVT-{uuid4().hex[:16]}"
-
-
-def create_admin_token(app_client: TestClient) -> str:
-    email = unique_email()
-    registration = app_client.post(
-        "/api/auth/register",
-        json={"email": email, "password": "correct-password"},
-    )
-    assert registration.status_code == 201
-
-    engine = create_engine("postgresql+psycopg://almanac:test-password@localhost:5432/almanac_test")
-    try:
-        with engine.begin() as connection:
-            connection.execute(
-                text("UPDATE users SET role = 'admin' WHERE id = :id"),
-                {"id": registration.json()["id"]},
-            )
-    finally:
-        engine.dispose()
-
-    login = app_client.post(
-        "/api/auth/login",
-        json={"email": email, "password": "correct-password"},
-    )
-    assert login.status_code == 200
-    return login.json()["access_token"]
-
-
-def authorization(token: str) -> dict[str, str]:
-    return {"Authorization": f"Bearer {token}"}
+STARTS_AT = "2026-06-02T20:00:00+00:00"
 
 
 def event_payload(**changes: object) -> dict[str, object]:
     payload: dict[str, object] = {
-        "code": unique_code(),
+        "code": "EVT-001",
         "name": "Evening performance",
         "venue": "Almanac Hall",
         "category": "concert",
-        "starts_at": "2030-01-01T20:00:00+00:00",
+        "starts_at": STARTS_AT,
         "price": "34.00",
         "seats_available": 100,
     }
@@ -65,118 +20,181 @@ def event_payload(**changes: object) -> dict[str, object]:
     return payload
 
 
-def assert_error(response: Response, *, status_code: int, code: str) -> None:
-    assert response.status_code == status_code
-    assert response.json()["code"] == code
-
-
-def test_admin_creates_an_event_with_trimmed_text_and_normalized_price() -> None:
-    app_client = client()
-    response = app_client.post(
+def test_admin_creates_an_event_with_trimmed_text_and_normalized_price(
+    api: Api,
+) -> None:
+    response = api.client.post(
         "/api/events",
-        headers=authorization(create_admin_token(app_client)),
-        json=event_payload(code="  abc-123  ", name="  Evening performance  ", venue="  Almanac Hall  ", price="34.1"),
+        headers=api.authorization(api.admin_token()),
+        json=event_payload(
+            code="  abc-123  ",
+            name="  Evening performance  ",
+            venue="  Almanac Hall  ",
+            price="34.1",
+        ),
     )
 
     assert response.status_code == 201
     assert response.json() == {
-        "id": response.json()["id"],
+        "id": 1,
         "code": "ABC-123",
         "name": "Evening performance",
         "venue": "Almanac Hall",
         "category": "concert",
-        "starts_at": "2030-01-01T20:00:00+00:00",
+        "starts_at": STARTS_AT,
         "price": "34.10",
         "seats_available": 100,
     }
-    assert isinstance(response.json()["id"], int)
 
 
-def test_create_event_requires_an_authenticated_admin() -> None:
-    app_client = client()
-    anonymous = app_client.post("/api/events", json=event_payload())
-
-    registration = app_client.post(
-        "/api/auth/register",
-        json={"email": unique_email(), "password": "correct-password"},
-    )
-    assert registration.status_code == 201
-    login = app_client.post(
-        "/api/auth/login",
-        json={"email": registration.json()["email"], "password": "correct-password"},
-    )
-    assert login.status_code == 200
-    regular_user = app_client.post(
-        "/api/events",
-        headers=authorization(login.json()["access_token"]),
-        json=event_payload(),
+def test_create_event_requires_an_authenticated_admin(api: Api) -> None:
+    anonymous = api.client.post("/api/events", json=event_payload())
+    _, token = api.user_token()
+    regular_user = api.client.post(
+        "/api/events", headers=api.authorization(token), json=event_payload()
     )
 
-    assert_error(anonymous, status_code=401, code="UNAUTHENTICATED")
-    assert_error(regular_user, status_code=403, code="FORBIDDEN")
+    api.assert_error(anonymous, status_code=401, code="UNAUTHENTICATED")
+    api.assert_error(regular_user, status_code=403, code="FORBIDDEN")
 
 
-def test_create_event_rejects_a_duplicate_code_regardless_of_case() -> None:
-    app_client = client()
-    token = create_admin_token(app_client)
-    code = unique_code()
-    first = app_client.post(
-        "/api/events",
-        headers=authorization(token),
-        json=event_payload(code=code),
+def test_create_event_checks_the_login_and_role_before_the_input(api: Api) -> None:
+    invalid = event_payload(category="festival")
+    _, token = api.user_token()
+
+    anonymous = api.client.post("/api/events", json=invalid)
+    regular_user = api.client.post(
+        "/api/events", headers=api.authorization(token), json=invalid
+    )
+
+    api.assert_error(anonymous, status_code=401, code="UNAUTHENTICATED")
+    api.assert_error(regular_user, status_code=403, code="FORBIDDEN")
+
+
+def test_create_event_rejects_a_duplicate_code_regardless_of_case(api: Api) -> None:
+    headers = api.authorization(api.admin_token())
+    first = api.client.post(
+        "/api/events", headers=headers, json=event_payload(code="EVT-DUP")
     )
 
     assert first.status_code == 201
 
-    duplicate = app_client.post(
-        "/api/events",
-        headers=authorization(token),
-        json=event_payload(code=code.lower()),
+    duplicate = api.client.post(
+        "/api/events", headers=headers, json=event_payload(code="evt-dup")
     )
 
-    assert_error(duplicate, status_code=409, code="EVENT_CODE_TAKEN")
+    api.assert_error(duplicate, status_code=409, code="EVENT_CODE_TAKEN")
+
+
+def test_create_event_rejects_unknown_fields(api: Api) -> None:
+    response = api.client.post(
+        "/api/events",
+        headers=api.authorization(api.admin_token()),
+        json=event_payload(id=99),
+    )
+
+    api.assert_error(response, status_code=422, code="VALIDATION")
 
 
 @pytest.mark.parametrize(
     "changes",
     [
         {"code": "AB"},
+        {"code": "A" * 21},
         {"code": "INVALID CODE"},
+        {"code": "ÄÖÜ"},
+        {"code": "٣٣٣"},
         {"name": ""},
+        {"name": "x" * 121},
         {"name": "contains\x00nul"},
         {"venue": ""},
+        {"venue": "x" * 121},
         {"venue": "contains\x00nul"},
         {"category": "festival"},
         {"starts_at": "2000-01-01T00:00:00+00:00"},
-        {"starts_at": "2030-01-01T20:00:00"},
-        {"starts_at": datetime.now(UTC).isoformat()},
+        {"starts_at": "2026-06-02T20:00:00"},
+        {"starts_at": FIXED_NOW.isoformat()},
+        {"starts_at": 1_893_456_000},
         {"price": "10000000.00"},
         {"price": "3.456"},
         {"price": "-1.00"},
+        {"price": "²"},
+        {"price": 34},
         {"seats_available": -1},
         {"seats_available": 100_001},
         {"seats_available": 1.5},
         {"seats_available": "100"},
     ],
 )
-def test_create_event_rejects_invalid_fields(changes: dict[str, object]) -> None:
-    app_client = client()
-    response = app_client.post(
+def test_create_event_rejects_invalid_fields(
+    api: Api, changes: dict[str, object]
+) -> None:
+    response = api.client.post(
         "/api/events",
-        headers=authorization(create_admin_token(app_client)),
+        headers=api.authorization(api.admin_token()),
         json=event_payload(**changes),
     )
 
-    assert_error(response, status_code=422, code="VALIDATION")
+    api.assert_error(response, status_code=422, code="VALIDATION")
 
 
-def test_create_event_accepts_a_free_event() -> None:
-    app_client = client()
-    response = app_client.post(
+def test_create_event_accepts_a_start_one_second_after_now(api: Api) -> None:
+    starts_at = (FIXED_NOW + timedelta(seconds=1)).isoformat()
+
+    response = api.client.post(
         "/api/events",
-        headers=authorization(create_admin_token(app_client)),
-        json=event_payload(price="0"),
+        headers=api.authorization(api.admin_token()),
+        json=event_payload(starts_at=starts_at),
     )
 
     assert response.status_code == 201
-    assert response.json()["price"] == "0.00"
+
+
+@pytest.mark.parametrize("category", ["concert", "conference", "sports", "theatre"])
+def test_create_event_accepts_every_category(api: Api, category: str) -> None:
+    response = api.client.post(
+        "/api/events",
+        headers=api.authorization(api.admin_token()),
+        json=event_payload(category=category),
+    )
+
+    assert response.status_code == 201
+    assert response.json()["category"] == category
+
+
+@pytest.mark.parametrize(
+    ("changes", "expected"),
+    [
+        ({"code": "ABC"}, {"code": "ABC"}),
+        ({"code": "A" * 20}, {"code": "A" * 20}),
+        ({"name": "x" * 120}, {"name": "x" * 120}),
+        ({"venue": "x" * 120}, {"venue": "x" * 120}),
+        ({"seats_available": 0}, {"seats_available": 0}),
+        ({"seats_available": 100_000}, {"seats_available": 100_000}),
+        ({"price": "9999999.99"}, {"price": "9999999.99"}),
+        ({"price": "0"}, {"price": "0.00"}),
+    ],
+)
+def test_create_event_accepts_values_at_their_boundaries(
+    api: Api, changes: dict[str, object], expected: dict[str, object]
+) -> None:
+    response = api.client.post(
+        "/api/events",
+        headers=api.authorization(api.admin_token()),
+        json=event_payload(**changes),
+    )
+
+    assert response.status_code == 201
+    for field, value in expected.items():
+        assert response.json()[field] == value
+
+
+def test_create_event_converts_a_non_utc_start_to_utc(api: Api) -> None:
+    response = api.client.post(
+        "/api/events",
+        headers=api.authorization(api.admin_token()),
+        json=event_payload(starts_at="2026-06-02T20:00:00+05:30"),
+    )
+
+    assert response.status_code == 201
+    assert response.json()["starts_at"] == "2026-06-02T14:30:00+00:00"

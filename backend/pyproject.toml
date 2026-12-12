@@ -10,9 +10,9 @@ dependencies = [
     "psycopg[binary]==3.3.10",
     "SQLAlchemy==2.1.10",
     "uvicorn==0.56.0",
-    "pyjwt>=2.15.1",
-    "argon2-cffi>=25.1.0",
-    "email-validator>=2.4.0",
+    "pyjwt==2.15.1",
+    "argon2-cffi==25.1.0",
+    "email-validator==2.4.0",
 ]
 
 [dependency-groups]

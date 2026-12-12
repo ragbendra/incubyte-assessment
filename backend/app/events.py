@@ -1,26 +1,52 @@
+from datetime import datetime
+from decimal import Decimal
+
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.errors import ApiError
+from app.clock import Clock
+from app.db import violated_constraint
+from app.errors import EventCodeTakenError, StartTimeNotInFutureError
 from app.models import Event
-from app.schemas import EventCreateRequest
+
+_CODE_UNIQUE_CONSTRAINT = "events_code_key"
 
 
-def create_event(payload: EventCreateRequest, session: Session) -> Event:
+def is_upcoming(starts_at: datetime, clock: Clock) -> bool:
+    return starts_at > clock.now()
+
+
+def create_event(
+    session: Session,
+    clock: Clock,
+    *,
+    code: str,
+    name: str,
+    venue: str,
+    category: str,
+    starts_at: datetime,
+    price: Decimal,
+    seats_available: int,
+) -> Event:
+    if not is_upcoming(starts_at, clock):
+        raise StartTimeNotInFutureError
+
     event = Event(
-        code=payload.code,
-        name=payload.name,
-        venue=payload.venue,
-        category=payload.category,
-        starts_at=payload.starts_at,
-        price=payload.decimal_price,
-        seats_available=payload.seats_available,
+        code=code,
+        name=name,
+        venue=venue,
+        category=category,
+        starts_at=starts_at,
+        price=price,
+        seats_available=seats_available,
     )
     session.add(event)
     try:
         session.commit()
-    except IntegrityError:
+    except IntegrityError as error:
         session.rollback()
-        raise ApiError(409, "EVENT_CODE_TAKEN", "Event code is already in use") from None
+        if violated_constraint(error) != _CODE_UNIQUE_CONSTRAINT:
+            raise
+        raise EventCodeTakenError from None
     session.refresh(event)
     return event

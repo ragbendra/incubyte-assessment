@@ -11,7 +11,9 @@ class Base(DeclarativeBase):
 
 class User(Base):
     __tablename__ = "users"
-    __table_args__ = (CheckConstraint("role IN ('user', 'admin')", name="users_role_valid"),)
+    __table_args__ = (
+        CheckConstraint("role IN ('user', 'admin')", name="users_role_valid"),
+    )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     email: Mapped[str] = mapped_column(String(254), unique=True, nullable=False)

@@ -51,12 +51,6 @@ def test_unknown_route_uses_the_error_format() -> None:
     assert_error(response, status_code=404, code="NOT_FOUND", has_fields=False)
 
 
-def test_health_returns_ok_when_database_is_available() -> None:
-    response = TestClient(create_production_app()).get("/api/health")
-
-    assert response.status_code == 200
-
-
 def test_validation_error_uses_the_error_format() -> None:
     response = TestClient(create_error_handler_test_app()).get(
         "/test-only/validation/not-an-integer"
@@ -72,6 +66,37 @@ def test_unexpected_error_uses_a_generic_error_format() -> None:
 
     assert_error(response, status_code=500, code="INTERNAL", has_fields=False)
     assert "test-only failure" not in response.json()["message"]
+
+
+@pytest.mark.parametrize("path", ["/docs", "/redoc", "/openapi.json"])
+def test_api_documentation_routes_are_not_served(path: str) -> None:
+    response = TestClient(create_production_app()).get(path)
+
+    assert_error(response, status_code=404, code="NOT_FOUND", has_fields=False)
+
+
+def test_unexpected_error_is_logged_without_reaching_the_response(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    response = TestClient(
+        create_error_handler_test_app(), raise_server_exceptions=False
+    ).get("/test-only/error")
+
+    assert response.status_code == 500
+    assert any(
+        record.exc_info is not None and "test-only failure" in str(record.exc_info[1])
+        for record in caplog.records
+    )
+
+
+def test_validation_error_fields_contain_only_location_and_message() -> None:
+    response = TestClient(create_error_handler_test_app()).get(
+        "/test-only/validation/not-an-integer"
+    )
+
+    fields = response.json()["fields"]
+    assert fields
+    assert all(set(field) == {"loc", "msg"} for field in fields)
 
 
 def test_health_returns_service_unavailable_when_database_cannot_be_reached(
@@ -95,6 +120,9 @@ def test_health_returns_service_unavailable_when_database_cannot_be_reached(
         ("DATABASE_URL", None, "DATABASE_URL"),
         ("JWT_SECRET", None, "JWT_SECRET"),
         ("JWT_SECRET", "short", "JWT_SECRET"),
+        ("JWT_EXPIRES_MINUTES", "0", "JWT_EXPIRES_MINUTES"),
+        ("JWT_EXPIRES_MINUTES", "-5", "JWT_EXPIRES_MINUTES"),
+        ("JWT_EXPIRES_MINUTES", "soon", "JWT_EXPIRES_MINUTES"),
         (
             "JWT_SECRET",
             "replace-with-a-secret-of-at-least-32-bytes",

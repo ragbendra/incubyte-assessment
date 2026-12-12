@@ -1,22 +1,43 @@
-from fastapi import APIRouter, Depends, Request, status
+from datetime import timedelta
+
+from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
 
-from app.auth import login_user, register_user
+from app.auth import get_settings, login_user, register_user
 from app.db import get_session
 from app.schemas import AuthRequest, LoginResponse, UserResponse
+from app.settings import Settings
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
 
-@router.post("/register", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
-def register(payload: AuthRequest, session: Session = Depends(get_session)) -> UserResponse:
-    return UserResponse.model_validate(register_user(payload, session))
+@router.post(
+    "/register",
+    response_model=UserResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+def register(
+    payload: AuthRequest, session: Session = Depends(get_session)
+) -> UserResponse:
+    user = register_user(payload.email, payload.password, session)
+    return UserResponse.model_validate(user)
 
 
 @router.post("/login", response_model=LoginResponse)
 def login(
     payload: AuthRequest,
-    request: Request,
     session: Session = Depends(get_session),
+    settings: Settings = Depends(get_settings),
 ) -> LoginResponse:
-    return login_user(payload, session, request.app.state.settings.jwt_secret)
+    result = login_user(
+        payload.email,
+        payload.password,
+        session,
+        secret=settings.jwt_secret,
+        lifetime=timedelta(minutes=settings.jwt_expires_minutes),
+    )
+    return LoginResponse(
+        access_token=result.access_token,
+        expires_in=result.expires_in,
+        user=UserResponse.model_validate(result.user),
+    )

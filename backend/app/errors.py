@@ -1,21 +1,67 @@
+import logging
 from typing import Any
 
 from fastapi import FastAPI, Request
-from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-
-class ServiceUnavailableError(Exception):
-    pass
+logger = logging.getLogger(__name__)
 
 
 class ApiError(Exception):
+    """HTTP-layer error. Services raise DomainError subclasses instead."""
+
     def __init__(self, status_code: int, code: str, message: str) -> None:
         self.status_code = status_code
         self.code = code
         self.message = message
+
+
+class DomainError(Exception):
+    """Business-rule failure. It knows nothing about HTTP; handlers map it."""
+
+    status_code = 500
+    code = "INTERNAL"
+    message = "An unexpected error occurred"
+    fields: list[dict[str, Any]] | None = None
+
+
+class EmailTakenError(DomainError):
+    status_code = 409
+    code = "EMAIL_TAKEN"
+    message = "Email is already registered"
+
+
+class InvalidCredentialsError(DomainError):
+    status_code = 401
+    code = "INVALID_CREDENTIALS"
+    message = "Invalid email or password"
+
+
+class UnauthenticatedError(DomainError):
+    status_code = 401
+    code = "UNAUTHENTICATED"
+    message = "Authentication is required"
+
+
+class ForbiddenError(DomainError):
+    status_code = 403
+    code = "FORBIDDEN"
+    message = "Admin access is required"
+
+
+class EventCodeTakenError(DomainError):
+    status_code = 409
+    code = "EVENT_CODE_TAKEN"
+    message = "Event code is already in use"
+
+
+class StartTimeNotInFutureError(DomainError):
+    status_code = 422
+    code = "VALIDATION"
+    message = "Request validation failed"
+    fields = [{"loc": ["body", "starts_at"], "msg": "Start time must be in the future"}]  # noqa: RUF012
 
 
 def install_error_handlers(app: FastAPI) -> None:
@@ -27,47 +73,55 @@ def install_error_handlers(app: FastAPI) -> None:
             message=exception.message,
         )
 
+    @app.exception_handler(DomainError)
+    async def domain_error_handler(
+        request: Request, exception: DomainError
+    ) -> JSONResponse:
+        return error_response(
+            status_code=exception.status_code,
+            code=exception.code,
+            message=exception.message,
+            fields=exception.fields,
+        )
+
     @app.exception_handler(RequestValidationError)
     async def validation_error_handler(
         request: Request, exception: RequestValidationError
     ) -> JSONResponse:
+        # Only loc and msg are returned: Pydantic's input and ctx can echo
+        # submitted values such as passwords.
+        fields: list[dict[str, Any]] = [
+            {"loc": list(error["loc"]), "msg": str(error["msg"])}
+            for error in exception.errors()
+        ]
         return error_response(
             status_code=422,
             code="VALIDATION",
             message="Request validation failed",
-            fields=jsonable_encoder(exception.errors()),
+            fields=fields,
         )
 
     @app.exception_handler(StarletteHTTPException)
     async def http_error_handler(
         request: Request, exception: StarletteHTTPException
     ) -> JSONResponse:
-        if exception.status_code == 404:
+        if exception.status_code in (404, 405):
             return error_response(
                 status_code=404,
                 code="NOT_FOUND",
                 message="Resource not found",
             )
         return error_response(
-            status_code=exception.status_code,
+            status_code=500,
             code="INTERNAL",
             message="An unexpected error occurred",
-        )
-
-    @app.exception_handler(ServiceUnavailableError)
-    async def service_unavailable_error_handler(
-        request: Request, exception: ServiceUnavailableError
-    ) -> JSONResponse:
-        return error_response(
-            status_code=503,
-            code="SERVICE_UNAVAILABLE",
-            message="Service temporarily unavailable",
         )
 
     @app.exception_handler(Exception)
     async def unexpected_error_handler(
         request: Request, exception: Exception
     ) -> JSONResponse:
+        logger.error("Unhandled exception", exc_info=exception)
         return error_response(
             status_code=500,
             code="INTERNAL",

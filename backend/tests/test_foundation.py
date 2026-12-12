@@ -104,7 +104,7 @@ def test_health_returns_service_unavailable_when_database_cannot_be_reached(
 ) -> None:
     monkeypatch.setenv(
         "DATABASE_URL",
-        "postgresql+psycopg://almanac:test-password@localhost:1/almanac",
+        "postgresql+psycopg://almanac:test-password@127.0.0.1:1/almanac",
     )
 
     response = TestClient(create_production_app()).get("/api/health")

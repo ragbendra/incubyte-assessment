@@ -120,6 +120,12 @@ class AddSeatsRequest(BaseModel):
     seats: StrictInt = Field(ge=1, le=100_000)
 
 
+class BookingCreateRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    tickets: StrictInt = Field(ge=1)
+
+
 class EventResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -179,3 +185,31 @@ class EventSearchQuery(BaseModel):
 
 class EventListResponse(BaseModel):
     items: list[EventResponse]
+
+
+class BookingEventResponse(BaseModel):
+    id: int
+    name: str
+    venue: str
+    starts_at: datetime
+
+    @field_serializer("starts_at")
+    def serialize_starts_at(self, starts_at: datetime) -> str:
+        return starts_at.astimezone(UTC).isoformat()
+
+
+class BookingResponse(BaseModel):
+    id: int
+    event: BookingEventResponse
+    tickets: int
+    total_price: Decimal
+    booked_at: datetime
+    status: Literal["confirmed", "cancelled"]
+
+    @field_serializer("total_price")
+    def serialize_total_price(self, total_price: Decimal) -> str:
+        return f"{total_price:.2f}"
+
+    @field_serializer("booked_at")
+    def serialize_booked_at(self, booked_at: datetime) -> str:
+        return booked_at.astimezone(UTC).isoformat()

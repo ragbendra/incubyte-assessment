@@ -1,5 +1,5 @@
 from decimal import Decimal
-from typing import Annotated
+from typing import Annotated, Literal, cast
 
 from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.orm import Session
@@ -9,13 +9,18 @@ from app.clock import Clock
 from app.db import get_session
 from app.events import (
     add_seats,
+    book_event,
     create_event,
     delete_event,
     search_events,
     update_event,
 )
+from app.models import User
 from app.schemas import (
     AddSeatsRequest,
+    BookingCreateRequest,
+    BookingEventResponse,
+    BookingResponse,
     EventCreateRequest,
     EventListResponse,
     EventResponse,
@@ -138,3 +143,31 @@ def add_event_seats(
 ) -> EventResponse:
     event = add_seats(session, clock, event_id, payload.seats)
     return EventResponse.model_validate(event)
+
+
+@router.post(
+    "/{event_id}/book",
+    response_model=BookingResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+def book(
+    event_id: int,
+    payload: BookingCreateRequest,
+    user: User = Depends(get_current_user),
+    session: Session = Depends(get_session),
+    clock: Clock = Depends(get_clock),
+) -> BookingResponse:
+    booking, event = book_event(session, clock, event_id, user.id, payload.tickets)
+    return BookingResponse(
+        id=booking.id,
+        event=BookingEventResponse(
+            id=event.id,
+            name=event.name,
+            venue=event.venue,
+            starts_at=event.starts_at,
+        ),
+        tickets=booking.tickets,
+        total_price=booking.total_price,
+        booked_at=booking.booked_at,
+        status=cast(Literal["confirmed", "cancelled"], booking.status),
+    )

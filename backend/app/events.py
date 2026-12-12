@@ -1,7 +1,9 @@
 from datetime import UTC, date, datetime, time, timedelta
 from decimal import Decimal
+from typing import cast
 
 from sqlalchemy import exists, or_, select, update
+from sqlalchemy.engine import CursorResult
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -11,6 +13,7 @@ from app.errors import (
     EventCodeTakenError,
     EventStartedError,
     HasBookingsError,
+    InsufficientSeatsError,
     NotFoundError,
     StartTimeNotInFutureError,
 )
@@ -176,3 +179,38 @@ def add_seats(session: Session, clock: Clock, event_id: int, seats: int) -> Even
     session.commit()
     session.refresh(event)
     return event
+
+
+def book_event(
+    session: Session, clock: Clock, event_id: int, user_id: int, tickets: int
+) -> tuple[Booking, Event]:
+    event = event_or_not_found(session, event_id)
+    if not is_upcoming(event.starts_at, clock):
+        raise EventStartedError
+
+    seat_update = cast(
+        CursorResult[object],
+        session.execute(
+            update(Event)
+            .where(Event.id == event.id, Event.seats_available >= tickets)
+            .values(seats_available=Event.seats_available - tickets)
+        ),
+    )
+    if seat_update.rowcount != 1:
+        session.rollback()
+        current_event = event_or_not_found(session, event_id)
+        raise InsufficientSeatsError(current_event.seats_available)
+
+    booking = Booking(
+        user_id=user_id,
+        event_id=event.id,
+        tickets=tickets,
+        total_price=event.price * tickets,
+        booked_at=clock.now(),
+        status="confirmed",
+    )
+    session.add(booking)
+    session.commit()
+    session.refresh(booking)
+    session.refresh(event)
+    return booking, event

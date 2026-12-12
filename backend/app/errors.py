@@ -75,6 +75,15 @@ class HasBookingsError(DomainError):
     message = "Event has bookings"
 
 
+class InsufficientSeatsError(DomainError):
+    status_code = 409
+    code = "INSUFFICIENT_SEATS"
+    message = "Not enough seats are available"
+
+    def __init__(self, seats_available: int) -> None:
+        self.details = {"seats_available": seats_available}
+
+
 class StartTimeNotInFutureError(DomainError):
     status_code = 422
     code = "VALIDATION"
@@ -100,6 +109,7 @@ def install_error_handlers(app: FastAPI) -> None:
             code=exception.code,
             message=exception.message,
             fields=exception.fields,
+            details=getattr(exception, "details", None),
         )
 
     @app.exception_handler(RequestValidationError)
@@ -153,8 +163,11 @@ def error_response(
     code: str,
     message: str,
     fields: list[dict[str, Any]] | None = None,
+    details: dict[str, Any] | None = None,
 ) -> JSONResponse:
     body: dict[str, Any] = {"code": code, "message": message}
     if fields is not None:
         body["fields"] = fields
+    if details is not None:
+        body["details"] = details
     return JSONResponse(status_code=status_code, content=body)

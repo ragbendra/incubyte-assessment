@@ -213,3 +213,7 @@ class BookingResponse(BaseModel):
     @field_serializer("booked_at")
     def serialize_booked_at(self, booked_at: datetime) -> str:
         return booked_at.astimezone(UTC).isoformat()
+
+
+class BookingListResponse(BaseModel):
+    items: list[BookingResponse]

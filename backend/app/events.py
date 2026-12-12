@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 from app.clock import Clock
 from app.db import violated_constraint
 from app.errors import (
+    AlreadyCancelledError,
     EventCodeTakenError,
     EventStartedError,
     HasBookingsError,
@@ -214,3 +215,47 @@ def book_event(
     session.refresh(booking)
     session.refresh(event)
     return booking, event
+
+
+def cancel_booking(
+    session: Session, clock: Clock, booking_id: int, user_id: int
+) -> tuple[Booking, Event]:
+    booking = session.scalar(
+        select(Booking).where(Booking.id == booking_id, Booking.user_id == user_id)
+    )
+    if booking is None:
+        raise NotFoundError
+    event = event_or_not_found(session, booking.event_id)
+    if not is_upcoming(event.starts_at, clock):
+        raise EventStartedError
+
+    cancellation = cast(
+        CursorResult[object],
+        session.execute(
+            update(Booking)
+            .where(Booking.id == booking.id, Booking.status == "confirmed")
+            .values(status="cancelled")
+        ),
+    )
+    if cancellation.rowcount != 1:
+        session.rollback()
+        raise AlreadyCancelledError
+    session.execute(
+        update(Event)
+        .where(Event.id == event.id)
+        .values(seats_available=Event.seats_available + booking.tickets)
+    )
+    session.commit()
+    session.refresh(booking)
+    session.refresh(event)
+    return booking, event
+
+
+def list_user_bookings(session: Session, user_id: int) -> list[tuple[Booking, Event]]:
+    statement = (
+        select(Booking, Event)
+        .join(Event, Booking.event_id == Event.id)
+        .where(Booking.user_id == user_id)
+        .order_by(Booking.booked_at.desc(), Booking.id.desc())
+    )
+    return [(booking, event) for booking, event in session.execute(statement)]

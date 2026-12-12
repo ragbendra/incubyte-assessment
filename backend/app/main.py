@@ -8,6 +8,7 @@ from app.db import make_engine, make_session_factory
 from app.errors import ApiError, install_error_handlers
 from app.health import database_is_available
 from app.routes_auth import router as auth_router
+from app.routes_bookings import router as bookings_router
 from app.routes_events import router as events_router
 from app.settings import Settings
 
@@ -27,6 +28,7 @@ def create_app(clock: Clock | None = None) -> FastAPI:
     app.state.session_factory = make_session_factory(engine)
     install_error_handlers(app)
     app.include_router(auth_router)
+    app.include_router(bookings_router)
     app.include_router(events_router)
 
     @app.get("/api/health")

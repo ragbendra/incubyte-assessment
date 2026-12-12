@@ -84,6 +84,12 @@ class InsufficientSeatsError(DomainError):
         self.details = {"seats_available": seats_available}
 
 
+class AlreadyCancelledError(DomainError):
+    status_code = 409
+    code = "ALREADY_CANCELLED"
+    message = "Booking is already cancelled"
+
+
 class StartTimeNotInFutureError(DomainError):
     status_code = 422
     code = "VALIDATION"

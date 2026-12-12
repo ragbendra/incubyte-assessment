@@ -57,6 +57,24 @@ class EventCodeTakenError(DomainError):
     message = "Event code is already in use"
 
 
+class NotFoundError(DomainError):
+    status_code = 404
+    code = "NOT_FOUND"
+    message = "Resource not found"
+
+
+class EventStartedError(DomainError):
+    status_code = 409
+    code = "EVENT_STARTED"
+    message = "Event has already started"
+
+
+class HasBookingsError(DomainError):
+    status_code = 409
+    code = "HAS_BOOKINGS"
+    message = "Event has bookings"
+
+
 class StartTimeNotInFutureError(DomainError):
     status_code = 422
     code = "VALIDATION"

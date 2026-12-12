@@ -56,7 +56,7 @@ class LoginResponse(BaseModel):
     user: UserResponse
 
 
-class EventCreateRequest(BaseModel):
+class EventWriteRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     code: str
@@ -65,7 +65,6 @@ class EventCreateRequest(BaseModel):
     category: Literal["concert", "conference", "sports", "theatre"]
     starts_at: datetime
     price: str
-    seats_available: StrictInt = Field(ge=0, le=100_000)
 
     @field_validator("code")
     @classmethod
@@ -105,6 +104,20 @@ class EventCreateRequest(BaseModel):
                 "Price must have up to 7 whole digits and 2 decimal places"
             )
         return value
+
+
+class EventCreateRequest(EventWriteRequest):
+    seats_available: StrictInt = Field(ge=0, le=100_000)
+
+
+class EventUpdateRequest(EventWriteRequest):
+    pass
+
+
+class AddSeatsRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    seats: StrictInt = Field(ge=1, le=100_000)
 
 
 class EventResponse(BaseModel):

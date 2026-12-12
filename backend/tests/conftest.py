@@ -17,7 +17,7 @@ from app import auth
 from app.clock import FixedClock
 
 DEFAULT_DATABASE_URL = (
-    "postgresql+psycopg://almanac:test-password@localhost:5432/almanac"
+    "postgresql+psycopg://almanac:test-password@127.0.0.1:5432/almanac"
 )
 FIXED_NOW = datetime(2026, 6, 1, 12, 0, tzinfo=UTC)
 USER_EMAIL = "user@example.com"

@@ -1,6 +1,5 @@
 import os
 
-
 os.environ.setdefault(
     "DATABASE_URL",
     "postgresql+psycopg://almanac:test-password@localhost:5432/almanac",

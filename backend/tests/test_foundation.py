@@ -84,7 +84,9 @@ def test_health_returns_service_unavailable_when_database_cannot_be_reached(
 
     response = TestClient(create_production_app()).get("/api/health")
 
-    assert_error(response, status_code=503, code="SERVICE_UNAVAILABLE", has_fields=False)
+    assert_error(
+        response, status_code=503, code="SERVICE_UNAVAILABLE", has_fields=False
+    )
 
 
 @pytest.mark.parametrize(

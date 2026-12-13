@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 
 from app.auth import get_settings, login_user, register_user
 from app.db import get_session
-from app.schemas import AuthRequest, LoginResponse, UserResponse
+from app.schemas import AuthRequest, LoginResponse, RegisterRequest, UserResponse
 from app.settings import Settings
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
@@ -17,9 +17,11 @@ router = APIRouter(prefix="/api/auth", tags=["auth"])
     status_code=status.HTTP_201_CREATED,
 )
 def register(
-    payload: AuthRequest, session: Session = Depends(get_session)
+    payload: RegisterRequest, session: Session = Depends(get_session)
 ) -> UserResponse:
-    user = register_user(payload.email, payload.password, session)
+    user = register_user(
+        payload.email, payload.password, session, full_name=payload.full_name
+    )
     return UserResponse.model_validate(user)
 
 

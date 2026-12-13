@@ -41,11 +41,30 @@ class AuthRequest(BaseModel):
         return value
 
 
+class RegisterRequest(AuthRequest):
+    """Sign-up details. Login and the CLI keep using AuthRequest."""
+
+    # Optional in the API so that email and password alone still register.
+    # The web form requires it.
+    full_name: str = ""
+
+    @field_validator("full_name")
+    @classmethod
+    def normalize_full_name(cls, value: str) -> str:
+        value = value.strip()
+        if "\x00" in value or len(value) > 100:
+            raise ValueError(
+                "Name must be at most 100 characters without NUL characters"
+            )
+        return value
+
+
 class UserResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: int
     email: str
+    full_name: str
     role: str
 
 

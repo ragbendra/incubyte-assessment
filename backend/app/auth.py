@@ -37,8 +37,14 @@ class Login:
     user: User
 
 
-def register_user(email: str, password: str, session: Session) -> User:
-    user = User(email=email, password_hash=password_hasher.hash(password))
+def register_user(
+    email: str, password: str, session: Session, *, full_name: str = ""
+) -> User:
+    user = User(
+        email=email,
+        password_hash=password_hasher.hash(password),
+        full_name=full_name,
+    )
     session.add(user)
     try:
         session.commit()

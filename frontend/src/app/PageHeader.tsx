@@ -13,7 +13,6 @@ export function PageHeader({ kicker, title, description }: PageHeaderProps) {
     <div className="flex flex-col gap-xs">
       {kicker && (
         <span className="font-mono text-mono-sm text-muted tracking-wider uppercase">
-          <span aria-hidden="true">01 — </span>
           {kicker}
         </span>
       )}

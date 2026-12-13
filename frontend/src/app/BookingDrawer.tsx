@@ -1,15 +1,16 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { ApiError } from '../lib/api';
 import { useApi } from '../lib/api-context';
+import { useAuth } from '../lib/auth';
+import { categoryColours, categoryDescriptions, categoryImages } from '../lib/categories';
 import { CURRENCY_CODE } from '../lib/config';
 import { formatDateTime, formatMoney, formatReference, toMinorUnits, totalPrice } from '../lib/format';
-import type { Booking, Category, Event } from '../lib/types';
+import type { Booking, Event } from '../lib/types';
 import { Dialog } from '../components/Dialog';
 import { ArrowRightIcon, CopyIcon, MinusIcon, PlusIcon } from '../components/icons';
 
 const UNCERTAIN = "We couldn't confirm your booking. Check My bookings before trying again.";
-const categoryColours: Record<Category, string> = { concert: 'bg-concert', conference: 'bg-conference', sports: 'bg-sports', theatre: 'bg-theatre' };
 
 const tickets = (count: number) => `${count} ${count === 1 ? 'ticket' : 'tickets'}`;
 const clamp = (value: number, seats: number) => Math.max(1, Math.min(value, seats));
@@ -24,6 +25,8 @@ interface BookingDrawerProps {
 
 export function BookingDrawer({ event, onClose, onChanged }: BookingDrawerProps) {
   const api = useApi();
+  const { auth } = useAuth();
+  const successRef = useRef<HTMLHeadingElement>(null);
   const inFlight = useRef(false);
   const [seats, setSeats] = useState(event.seats_available);
   const [text, setText] = useState('1');
@@ -32,6 +35,11 @@ export function BookingDrawer({ event, onClose, onChanged }: BookingDrawerProps)
   const [error, setError] = useState<string | null>(null);
   const [finished, setFinished] = useState(false); // the event started or is gone: nothing left to book
   const [copied, setCopied] = useState(false);
+
+  // The Book button disappears on success, so move focus to the confirmation.
+  useEffect(() => {
+    if (booked) successRef.current?.focus();
+  }, [booked]);
 
   const count = text === '' ? 0 : Number(text);
   const valid = count >= 1 && count <= seats;
@@ -95,6 +103,12 @@ export function BookingDrawer({ event, onClose, onChanged }: BookingDrawerProps)
     <Dialog open onClose={onClose} title="Book tickets" variant="drawer" locked={locked}>
       {booked ? (
         <div className="flex flex-col gap-lg">
+          <div className="flex flex-col gap-xs">
+            <h3 ref={successRef} tabIndex={-1} className="font-headline text-headline-lg text-ink focus:outline-none">
+              You&apos;re booked
+            </h3>
+            <p className="font-body text-body-md text-muted">Keep your reference. This booking is saved to your account.</p>
+          </div>
           <div className="flex flex-col gap-md rounded border border-line bg-paper p-lg">
             <div className="flex items-center justify-between gap-sm">
               <span className="inline-flex items-center gap-xs rounded border border-line bg-surface px-sm py-xs font-mono text-mono-sm uppercase text-open">
@@ -134,19 +148,38 @@ export function BookingDrawer({ event, onClose, onChanged }: BookingDrawerProps)
           >
             View my bookings
           </Link>
+          <button type="button" onClick={onClose} className="min-h-[44px] w-full rounded border border-primary bg-primary px-base py-sm font-body text-label-md text-on-primary">
+            Done
+          </button>
         </div>
       ) : (
         <div className="flex flex-col gap-lg">
-          <div className="flex flex-col gap-xs">
-            <span className="inline-flex items-center gap-sm font-mono text-mono-sm uppercase tracking-wider text-muted">
-              <span aria-hidden="true" className={`h-sm w-sm rounded-sm ${categoryColours[event.category]}`} />
-              {event.category}
-            </span>
-            <h3 className="font-headline text-headline-lg text-ink">{event.name}</h3>
-            <p className="font-body text-body-md tabular-nums text-muted">
-              {formatDateTime(event.starts_at)} · {event.venue}
-            </p>
+          <div className="flex items-center gap-base">
+            <img src={categoryImages[event.category]} alt="" width="88" height="66" className="h-[66px] w-[88px] shrink-0 rounded border border-line object-cover" />
+            <div className="flex min-w-0 flex-col gap-xs">
+              <span className="inline-flex items-center gap-sm font-mono text-mono-sm uppercase tracking-wider text-muted">
+                <span aria-hidden="true" className={`h-sm w-sm rounded-sm ${categoryColours[event.category]}`} />
+                {event.category}
+              </span>
+              <h3 className="font-headline text-headline-lg text-ink">{event.name}</h3>
+            </div>
           </div>
+
+          <dl className="grid grid-cols-[auto_1fr] gap-x-base gap-y-sm font-body text-body-md">
+            <dt className="text-muted">When</dt>
+            <dd className="tabular-nums text-ink">{formatDateTime(event.starts_at)}</dd>
+            <dt className="text-muted">Where</dt>
+            <dd className="text-ink">{event.venue}</dd>
+            <dt className="text-muted">Event code</dt>
+            <dd className="font-mono text-mono-md text-ink">{event.code}</dd>
+            <dt className="text-muted">Booking for</dt>
+            <dd className="break-all text-ink">{auth?.user.full_name || auth?.user.email}</dd>
+          </dl>
+
+          <section className="flex flex-col gap-xs border-t border-dashed border-line pt-lg">
+            <h4 className="font-body text-label-md text-ink">About this event</h4>
+            <p className="font-body text-body-md text-muted">{categoryDescriptions[event.category]}</p>
+          </section>
 
           <div className="flex items-center justify-between gap-base border-t border-dashed border-line pt-lg">
             <div className="flex flex-col gap-xs">
@@ -206,7 +239,6 @@ export function BookingDrawer({ event, onClose, onChanged }: BookingDrawerProps)
               <ArrowRightIcon size={16} />
             </span>
           </button>
-          <p className="text-center font-body text-body-md text-muted">Press Escape to close without booking.</p>
         </div>
       )}
     </Dialog>

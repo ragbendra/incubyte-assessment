@@ -6,6 +6,8 @@ interface AuthState {
   auth: Auth | null;
   /** True after the user pressed Log out, so the guard does not remember where they were. */
   signedOutByUser: boolean;
+  /** True after the server rejected the token, so the login screen can say why. */
+  sessionExpired: boolean;
 }
 
 interface AuthContextValue extends AuthState {
@@ -25,19 +27,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<AuthState>(() => ({
     auth: loadAuth(clock.now()),
     signedOutByUser: false,
+    sessionExpired: false,
   }));
   const tokenRef = useRef<string | null>(state.auth?.token ?? null);
 
   const signIn = useCallback((auth: Auth) => {
     saveAuth(auth);
     tokenRef.current = auth.token;
-    setState({ auth, signedOutByUser: false });
+    setState({ auth, signedOutByUser: false, sessionExpired: false });
   }, []);
 
   const end = useCallback((signedOutByUser: boolean) => {
     clearAuth();
     tokenRef.current = null;
-    setState({ auth: null, signedOutByUser });
+    setState({ auth: null, signedOutByUser, sessionExpired: !signedOutByUser });
   }, []);
 
   const signOut = useCallback(() => end(true), [end]);

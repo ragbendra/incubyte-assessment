@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
-import { ArrowUpRightIcon, CalendarIcon, SlidersIcon, TicketIcon } from '../components/icons';
+import { CalendarIcon, SlidersIcon, TicketIcon } from '../components/icons';
 import { useAuth } from '../lib/auth';
 import { useClock } from '../lib/clock';
 import { formatTimezone } from '../lib/format';
@@ -11,7 +11,7 @@ function Brand() {
   return (
     <Link to="/events" className={`flex min-h-[44px] items-center gap-sm rounded ${focusOnDark}`}>
       <span className="h-sm w-sm shrink-0 rounded-sm bg-marigold" aria-hidden="true" />
-      <span className="font-mono text-mono-md tracking-tight text-on-indigo">[Almanac]</span>
+      <span className="font-mono text-mono-md tracking-tight text-on-indigo">Almanac</span>
     </Link>
   );
 }
@@ -49,7 +49,7 @@ function Header() {
         </div>
         {auth ? (
           <div className="flex items-center gap-md whitespace-nowrap">
-            <span className="hidden font-body text-body-md text-on-indigo/80 sm:inline">{auth.user.email}</span>
+            <span className="hidden font-body text-body-md text-on-indigo/80 sm:inline">{auth.user.full_name || auth.user.email}</span>
             <button
               type="button"
               onClick={signOut}
@@ -66,54 +66,16 @@ function Header() {
   );
 }
 
-function FooterLink({ to, children }: { to: string; children: string }) {
-  return (
-    <Link
-      to={to}
-      className={`inline-flex items-center gap-xs rounded font-body text-body-md text-on-indigo/85 transition-colors duration-150 hover:text-on-indigo ${focusOnDark}`}
-    >
-      <span>{children}</span>
-      <ArrowUpRightIcon size={15} className="text-marigold" />
-    </Link>
-  );
-}
-
 function Footer() {
   const { auth } = useAuth();
   const clock = useClock();
   return (
-    <footer
-      className={`mt-auto border-t border-indigo bg-indigo text-on-indigo ${auth ? 'hidden md:block' : ''}`}
-    >
-      <div className="mx-auto flex max-w-[1200px] flex-col gap-xl px-base pt-2xl pb-xl sm:px-xl">
-        <div className="flex flex-col justify-between gap-lg md:flex-row md:items-center">
-          <div className="flex flex-col gap-xs">
-            <Brand />
-            <p className="font-body text-body-md text-on-indigo/70">Live cultural programme &amp; box office ticketing.</p>
-          </div>
-          <nav aria-label="Footer navigation" className="flex flex-wrap items-center gap-xl">
-            {auth ? (
-              <>
-                <FooterLink to="/events">Events</FooterLink>
-                <FooterLink to="/my-bookings">My bookings</FooterLink>
-                {auth.user.role === 'admin' && <FooterLink to="/admin">Box office admin</FooterLink>}
-              </>
-            ) : (
-              <FooterLink to="/login">Account access</FooterLink>
-            )}
-          </nav>
-        </div>
-        <div className="flex flex-col justify-between gap-base border-t border-on-indigo/15 pt-base sm:flex-row sm:items-center">
-          <div className="flex items-center gap-md">
-            <span className="font-mono text-mono-sm text-on-indigo/70">© 2026 Almanac</span>
-            <span className="text-on-indigo/30" aria-hidden="true">
-              ·
-            </span>
-            <span className="font-mono text-mono-sm tracking-wider text-on-indigo/75 uppercase">
-              {formatTimezone(clock.now())}
-            </span>
-          </div>
-        </div>
+    <footer className={`mt-auto border-t border-indigo bg-indigo text-on-indigo ${auth ? 'hidden md:block' : ''}`}>
+      <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-base px-base py-base sm:px-xl">
+        <span className="font-mono text-mono-sm text-on-indigo/70">© 2026 Almanac</span>
+        <span className="font-mono text-mono-sm tracking-wider text-on-indigo/75 uppercase">
+          Times in {formatTimezone(clock.now())}
+        </span>
       </div>
     </footer>
   );

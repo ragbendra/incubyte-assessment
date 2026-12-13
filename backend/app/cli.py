@@ -149,13 +149,14 @@ def demo_events(now: datetime) -> list[Event]:
     ]
 
 
-def ensure_demo_user(session: Session, email: str, role: str) -> User:
+def ensure_demo_user(session: Session, email: str, role: str, name: str) -> User:
     user = session.scalar(select(User).where(User.email == email))
     if user is None:
         user = User(
             email=email,
             password_hash=password_hasher.hash(DEMO_PASSWORD),
             role=role,
+            full_name=name,
         )
         session.add(user)
         session.flush()
@@ -168,8 +169,8 @@ def ensure_demo_user(session: Session, email: str, role: str) -> User:
 def seed_demo() -> None:
     session, engine = database_session()
     try:
-        ensure_demo_user(session, ADMIN_EMAIL, "admin")
-        user = ensure_demo_user(session, DEMO_USER_EMAIL, "user")
+        ensure_demo_user(session, ADMIN_EMAIL, "admin", "Demo Admin")
+        user = ensure_demo_user(session, DEMO_USER_EMAIL, "user", "Demo User")
         existing_codes = set(session.scalars(select(Event.code)))
         for event in demo_events(datetime.now(UTC)):
             if event.code not in existing_codes:

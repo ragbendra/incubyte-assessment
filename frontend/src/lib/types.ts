@@ -3,6 +3,8 @@ export type Role = 'user' | 'admin';
 export interface User {
   id: number;
   email: string;
+  /** Empty or missing for accounts created before names were collected. */
+  full_name?: string;
   role: Role;
 }
 

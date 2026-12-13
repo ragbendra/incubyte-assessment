@@ -50,7 +50,6 @@ export const SlidersIcon = createIcon(
   </>,
 );
 
-export const ArrowUpRightIcon = createIcon(<path d="M7 17 17 7M8 7h9v9" />);
 export const ArrowRightIcon = createIcon(<path d="M5 12h14M13 6l6 6-6 6" />);
 export const CloseIcon = createIcon(<path d="M6 6l12 12M18 6 6 18" />);
 export const PlusIcon = createIcon(<path d="M12 5v14M5 12h14" />);

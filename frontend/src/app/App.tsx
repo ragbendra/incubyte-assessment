@@ -5,7 +5,9 @@ import { AuthProvider } from '../lib/auth';
 import { ClockProvider, systemClock, type Clock } from '../lib/clock';
 import { AppShell } from './AppShell';
 import { RequireAdmin, RequireAuth, RequireGuest } from './guards';
-import { AdminPage, EventsPage, LoginPage, MyBookingsPage, NotFoundPage } from './pages';
+import { EventsPage } from './EventsPage';
+import { LoginPage } from './LoginPage';
+import { AdminPage, MyBookingsPage, NotFoundPage } from './pages';
 
 export function AppProviders({ children, clock = systemClock }: { children: ReactNode; clock?: Clock }) {
   return (

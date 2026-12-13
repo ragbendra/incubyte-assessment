@@ -113,6 +113,13 @@
   html {
     background-color: var(--color-paper);
     -webkit-text-size-adjust: 100%;
+    /* Keeps the page from shifting sideways when a dialog hides the scrollbar. */
+    scrollbar-gutter: stable;
+  }
+
+  /* The page behind an open dialog does not scroll. */
+  html:has(dialog[open]) {
+    overflow: hidden;
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -189,6 +196,9 @@
     max-height: none;
     background: transparent;
     color: inherit;
+    /* The panel starts off screen. Without this, focusing its first button scrolls
+       the dialog to reach it and the drawer flickers as it opens. */
+    overflow: clip;
     transition:
       display 200ms allow-discrete,
       overlay 200ms allow-discrete;

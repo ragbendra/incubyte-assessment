@@ -1,3 +1,4 @@
+import os
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
@@ -16,13 +17,19 @@ from app.settings import Settings
 def create_app(clock: Clock | None = None) -> FastAPI:
     settings = Settings.from_environment()
     engine = make_engine(settings.database_url)
+    is_production = os.environ.get("ENVIRONMENT", "").lower() == "production"
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         yield
         engine.dispose()
 
-    app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
+    app = FastAPI(
+        docs_url=None if is_production else "/api/docs",
+        redoc_url=None,
+        openapi_url=None if is_production else "/api/openapi.json",
+        lifespan=lifespan,
+    )
     app.state.settings = settings
     app.state.clock = clock or SystemClock()
     app.state.session_factory = make_session_factory(engine)

@@ -6,7 +6,6 @@ from pathlib import Path
 import pytest
 from conftest import Api
 
-
 BACKEND_DIRECTORY = Path(__file__).parents[1]
 ADMIN_EMAIL = "admin@almanac.com"
 DEMO_USER_EMAIL = "demo-user@gmail.com"
@@ -37,7 +36,10 @@ def test_create_admin_creates_an_admin_from_the_environment_password(api: Api) -
     )
 
     assert result.returncode == 0
-    assert api.scalar("SELECT role FROM users WHERE email = :email", email=ADMIN_EMAIL) == "admin"
+    assert (
+        api.scalar("SELECT role FROM users WHERE email = :email", email=ADMIN_EMAIL)
+        == "admin"
+    )
     login = api.login(ADMIN_EMAIL, DEMO_PASSWORD)
     assert login.status_code == 200
     assert login.json()["user"] == {"id": 1, "email": ADMIN_EMAIL, "role": "admin"}
@@ -66,7 +68,9 @@ def test_create_admin_is_a_no_op_for_an_existing_admin_and_refuses_a_user(
 
     assert repeated.returncode == 0
     assert (
-        api.scalar("SELECT password_hash FROM users WHERE email = :email", email=ADMIN_EMAIL)
+        api.scalar(
+            "SELECT password_hash FROM users WHERE email = :email", email=ADMIN_EMAIL
+        )
         == password_hash
     )
 
@@ -82,7 +86,8 @@ def test_create_admin_is_a_no_op_for_an_existing_admin_and_refuses_a_user(
     assert "normal user" in conflict.stderr.lower()
     assert (
         api.scalar(
-            "SELECT role FROM users WHERE email = :email", email="normal-user@example.com"
+            "SELECT role FROM users WHERE email = :email",
+            email="normal-user@example.com",
         )
         == "user"
     )
@@ -106,41 +111,68 @@ def test_seed_demo_is_idempotent_and_creates_the_required_records(api: Api) -> N
         "users": api.scalar("SELECT count(*) FROM users"),
         "bookings": api.scalar("SELECT count(*) FROM bookings"),
     } == first_counts
-    assert 8 <= api.scalar("SELECT count(*) FROM events WHERE starts_at > :now", now=before) <= 10
-    assert set(api.scalar("SELECT array_agg(DISTINCT category) FROM events WHERE starts_at > :now", now=before)) == {
+    assert (
+        8
+        <= api.scalar("SELECT count(*) FROM events WHERE starts_at > :now", now=before)
+        <= 10
+    )
+    assert set(
+        api.scalar(
+            "SELECT array_agg(DISTINCT category) FROM events WHERE starts_at > :now",
+            now=before,
+        )
+    ) == {
         "concert",
         "conference",
         "sports",
         "theatre",
     }
-    assert api.scalar(
-        "SELECT count(*) FROM events WHERE starts_at > :now AND seats_available = 0",
-        now=before,
-    ) >= 1
-    assert api.scalar(
-        "SELECT count(*) FROM events WHERE starts_at > :now AND seats_available = 1",
-        now=before,
-    ) >= 1
-    assert api.scalar(
-        "SELECT count(*) FROM events WHERE starts_at BETWEEN :early AND :late",
-        early=before + timedelta(minutes=9),
-        late=before + timedelta(minutes=11),
-    ) >= 1
-    assert api.scalar(
-        "SELECT count(DISTINCT to_char(starts_at AT TIME ZONE 'UTC', 'HH24:MI')) "
-        "FROM events WHERE starts_at > :now",
-        now=before,
-    ) >= 4
-    assert api.scalar(
-        "SELECT count(*) FROM events WHERE starts_at > :now "
-        "AND price IN (500.00, 1200.00, 2500.00)",
-        now=before,
-    ) == 3
-    assert api.scalar(
-        "SELECT count(*) FROM bookings b JOIN events e ON e.id = b.event_id "
-        "WHERE e.starts_at < :now AND b.status = 'confirmed'",
-        now=before,
-    ) == 1
+    assert (
+        api.scalar(
+            "SELECT count(*) FROM events WHERE starts_at > :now AND seats_available = 0",
+            now=before,
+        )
+        >= 1
+    )
+    assert (
+        api.scalar(
+            "SELECT count(*) FROM events WHERE starts_at > :now AND seats_available = 1",
+            now=before,
+        )
+        >= 1
+    )
+    assert (
+        api.scalar(
+            "SELECT count(*) FROM events WHERE starts_at BETWEEN :early AND :late",
+            early=before + timedelta(minutes=9),
+            late=before + timedelta(minutes=11),
+        )
+        >= 1
+    )
+    assert (
+        api.scalar(
+            "SELECT count(DISTINCT to_char(starts_at AT TIME ZONE 'UTC', 'HH24:MI')) "
+            "FROM events WHERE starts_at > :now",
+            now=before,
+        )
+        >= 4
+    )
+    assert (
+        api.scalar(
+            "SELECT count(*) FROM events WHERE starts_at > :now "
+            "AND price IN (500.00, 1200.00, 2500.00)",
+            now=before,
+        )
+        == 3
+    )
+    assert (
+        api.scalar(
+            "SELECT count(*) FROM bookings b JOIN events e ON e.id = b.event_id "
+            "WHERE e.starts_at < :now AND b.status = 'confirmed'",
+            now=before,
+        )
+        == 1
+    )
     assert api.login(ADMIN_EMAIL, DEMO_PASSWORD).status_code == 200
     assert api.login(DEMO_USER_EMAIL, DEMO_PASSWORD).status_code == 200
 

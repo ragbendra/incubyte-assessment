@@ -48,7 +48,9 @@ def create_admin(email: str, password: str) -> None:
                 return
             raise ValueError("A normal user already has that email")
         session.add(
-            User(email=email, password_hash=password_hasher.hash(password), role="admin")
+            User(
+                email=email, password_hash=password_hasher.hash(password), role="admin"
+            )
         )
         session.commit()
     finally:
@@ -64,7 +66,7 @@ def demo_events(now: datetime) -> list[Event]:
             venue="Almanac Hall",
             category="concert",
             starts_at=now + timedelta(minutes=10),
-            price=Decimal("25.00"),
+            price=Decimal("500.00"),
             seats_available=40,
         ),
         Event(
@@ -72,8 +74,10 @@ def demo_events(now: datetime) -> list[Event]:
             name="The Full House",
             venue="West Theatre",
             category="theatre",
-            starts_at=now + timedelta(days=1),
-            price=Decimal("30.00"),
+            starts_at=(now + timedelta(days=1)).replace(
+                hour=19, minute=30, second=0, microsecond=0
+            ),
+            price=Decimal("1200.00"),
             seats_available=0,
         ),
         Event(
@@ -81,8 +85,10 @@ def demo_events(now: datetime) -> list[Event]:
             name="Final Whistle",
             venue="City Arena",
             category="sports",
-            starts_at=now + timedelta(days=2),
-            price=Decimal("18.00"),
+            starts_at=(now + timedelta(days=2)).replace(
+                hour=20, minute=0, second=0, microsecond=0
+            ),
+            price=Decimal("2500.00"),
             seats_available=1,
         ),
         Event(
@@ -90,7 +96,9 @@ def demo_events(now: datetime) -> list[Event]:
             name="Ideas in Practice",
             venue="Library Forum",
             category="conference",
-            starts_at=now + timedelta(days=3),
+            starts_at=(now + timedelta(days=3)).replace(
+                hour=10, minute=0, second=0, microsecond=0
+            ),
             price=Decimal("0.00"),
             seats_available=90,
         ),
@@ -99,8 +107,10 @@ def demo_events(now: datetime) -> list[Event]:
             name="Strings at Sunset",
             venue="Riverside Stage",
             category="concert",
-            starts_at=now + timedelta(days=4),
-            price=Decimal("22.00"),
+            starts_at=(now + timedelta(days=4)).replace(
+                hour=19, minute=30, second=0, microsecond=0
+            ),
+            price=Decimal("1500.00"),
             seats_available=70,
         ),
         Event(
@@ -108,8 +118,10 @@ def demo_events(now: datetime) -> list[Event]:
             name="Product Craft",
             venue="North Campus",
             category="conference",
-            starts_at=now + timedelta(days=5),
-            price=Decimal("15.00"),
+            starts_at=(now + timedelta(days=5)).replace(
+                hour=18, minute=0, second=0, microsecond=0
+            ),
+            price=Decimal("800.00"),
             seats_available=60,
         ),
         Event(
@@ -117,8 +129,10 @@ def demo_events(now: datetime) -> list[Event]:
             name="Saturday Derby",
             venue="City Arena",
             category="sports",
-            starts_at=now + timedelta(days=6),
-            price=Decimal("20.00"),
+            starts_at=(now + timedelta(days=6)).replace(
+                hour=15, minute=30, second=0, microsecond=0
+            ),
+            price=Decimal("1000.00"),
             seats_available=120,
         ),
         Event(
@@ -126,8 +140,10 @@ def demo_events(now: datetime) -> list[Event]:
             name="Paper Lanterns",
             venue="West Theatre",
             category="theatre",
-            starts_at=now + timedelta(days=7),
-            price=Decimal("28.00"),
+            starts_at=(now + timedelta(days=7)).replace(
+                hour=20, minute=0, second=0, microsecond=0
+            ),
+            price=Decimal("650.00"),
             seats_available=50,
         ),
     ]
@@ -167,18 +183,21 @@ def seed_demo() -> None:
                 venue="Almanac Hall",
                 category="concert",
                 starts_at=datetime.now(UTC) - timedelta(days=1),
-                price=Decimal("12.00"),
+                price=Decimal("500.00"),
                 seats_available=49,
             )
             session.add(past_event)
             session.flush()
-        if session.scalar(select(Booking).where(Booking.event_id == past_event.id)) is None:
+        if (
+            session.scalar(select(Booking).where(Booking.event_id == past_event.id))
+            is None
+        ):
             session.add(
                 Booking(
                     user_id=user.id,
                     event_id=past_event.id,
                     tickets=1,
-                    total_price=Decimal("12.00"),
+                    total_price=Decimal("500.00"),
                     booked_at=datetime.now(UTC) - timedelta(days=2),
                     status="confirmed",
                 )

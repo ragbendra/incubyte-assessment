@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { MemoryRouter, useLocation } from 'react-router';
 import { AppProviders, AppRoutes } from '../app/App';
 import { saveAuth, type Auth } from '../lib/auth-storage';
+import { systemClock, type Clock } from '../lib/clock';
 
 const HOUR = 60 * 60 * 1000;
 
@@ -25,11 +26,11 @@ function LocationProbe() {
 }
 
 /** Renders the whole app at a path. `auth` is placed in storage first, as after a page load. */
-export function renderApp(path: string, options: { auth?: Auth; extra?: ReactNode } = {}) {
+export function renderApp(path: string, options: { auth?: Auth; extra?: ReactNode; clock?: Clock } = {}) {
   if (options.auth) saveAuth(options.auth);
   return render(
     <MemoryRouter initialEntries={[path]}>
-      <AppProviders>
+      <AppProviders clock={options.clock ?? systemClock}>
         <AppRoutes />
         {options.extra}
       </AppProviders>

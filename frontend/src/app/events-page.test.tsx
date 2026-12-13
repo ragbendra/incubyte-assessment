@@ -27,10 +27,10 @@ function event(overrides: Record<string, unknown> = {}) {
 
 describe('events screen', () => {
   it('shows a labelled loading placeholder, then groups local-day results with local image assets and seat status', async () => {
-    let resolve: ((response: HttpResponse) => void) | undefined;
+    let resolve: ((response: HttpResponse<Record<string, unknown>>) => void) | undefined;
     server.use(
       http.get(`${API}/events`, () =>
-        new Promise<HttpResponse>((done) => {
+        new Promise<HttpResponse<Record<string, unknown>>>((done) => {
           resolve = done;
         }),
       ),
@@ -39,6 +39,7 @@ describe('events screen', () => {
 
     expect(screen.getByText('Loading events', { selector: '.sr-only' })).toBeInTheDocument();
 
+    await waitFor(() => expect(resolve).toBeDefined());
     resolve?.(HttpResponse.json({ items: [event(), event({ id: 2, name: 'Sold-out play', category: 'theatre', seats_available: 0 })] }));
 
     expect(await screen.findByRole('heading', { name: formatDayHeading('2030-06-02T14:00:00Z') })).toBeInTheDocument();

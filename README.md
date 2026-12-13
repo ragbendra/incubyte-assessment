@@ -212,7 +212,7 @@ docker-compose.yml, Makefile, .env.example
 - Someone else's booking returns 404 on cancel, so its existence is not revealed.
 - Event updates never change seats. Only booking, cancelling and add-seats do.
 - The interactive API docs (`/api/docs`) are an addition beyond my requirements document. I approved them as an exception, and they are off in production.
-- The screens follow the Stitch designs, except four places where the Spec or the API forbids it: the cancellation text ("until the event starts", not "2 hours before"), no full-name field on register, "N seats left" instead of "42 / 120" (the API has no capacity), and the browser's timezone and configured currency instead of hard-coded ones.
+- The screens follow the Stitch designs, except where the API or product behavior differs: the cancellation text is "until the event starts" rather than "2 hours before"; registration collects a full name and returns to sign-in after creating the account; event availability is shown as "N seats left" rather than "42 / 120" because the API has no capacity; and dates and prices use the browser's timezone and configured currency rather than hard-coded values.
 - Event images are one static image per category, because the API has no per-event image. The My bookings screen shows no thumbnails, because the bookings API returns no category to choose one from.
 - The other decisions are listed in `docs/decisions.md`.
 

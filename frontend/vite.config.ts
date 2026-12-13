@@ -7,6 +7,6 @@ export default defineConfig({
   // One .env at the repository root serves both the backend and the frontend.
   envDir: '..',
   server: {
-    proxy: { '/api': 'http://localhost:8000' },
+    proxy: { '/api': 'http://127.0.0.1:8000' },
   },
 });

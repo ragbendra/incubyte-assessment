@@ -1,7 +1,15 @@
-export interface FieldError {
+export interface NamedFieldError {
   field: string;
   message: string;
 }
+
+/** FastAPI validation errors use `loc` and `msg`; named fields remain supported for API callers. */
+export interface LocatedFieldError {
+  loc: string[];
+  msg: string;
+}
+
+export type FieldError = NamedFieldError | LocatedFieldError;
 
 /** Every failed request becomes one of these, whether the server answered or not. */
 export class ApiError extends Error {

@@ -127,6 +127,16 @@ def test_seed_demo_is_idempotent_and_creates_the_required_records(api: Api) -> N
         late=before + timedelta(minutes=11),
     ) >= 1
     assert api.scalar(
+        "SELECT count(DISTINCT to_char(starts_at AT TIME ZONE 'UTC', 'HH24:MI')) "
+        "FROM events WHERE starts_at > :now",
+        now=before,
+    ) >= 4
+    assert api.scalar(
+        "SELECT count(*) FROM events WHERE starts_at > :now "
+        "AND price IN (500.00, 1200.00, 2500.00)",
+        now=before,
+    ) == 3
+    assert api.scalar(
         "SELECT count(*) FROM bookings b JOIN events e ON e.id = b.event_id "
         "WHERE e.starts_at < :now AND b.status = 'confirmed'",
         now=before,

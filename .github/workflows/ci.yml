@@ -1,0 +1,89 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      postgres:
+        image: postgres:18.7-alpine3.25
+        env:
+          POSTGRES_USER: almanac
+          POSTGRES_PASSWORD: test-password
+          POSTGRES_DB: almanac
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U almanac -d almanac"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql+psycopg://almanac:test-password@127.0.0.1:5432/almanac
+      JWT_SECRET: ci-only-secret-that-is-at-least-32-bytes-long
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v10
+      - run: uv python install 3.13
+      - run: uv sync --frozen --group dev
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run mypy .
+      - run: uv run alembic upgrade head
+      - run: uv run pytest --cov=app --cov-report=term-missing --cov-fail-under=90
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+  docker:
+    runs-on: ubuntu-latest
+    env:
+      POSTGRES_PASSWORD: ci-only-db-password
+      JWT_SECRET: ci-only-secret-that-is-at-least-32-bytes-long
+    steps:
+      - uses: actions/checkout@v5
+      - run: docker compose config --quiet
+      - run: docker compose build
+
+  audit:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v10
+      - name: Backend dependency audit
+        working-directory: backend
+        run: |
+          uv export --frozen --no-dev --no-hashes -o /tmp/requirements.txt
+          uvx pip-audit -r /tmp/requirements.txt --no-deps
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Frontend dependency audit
+        working-directory: frontend
+        run: npm audit --omit=dev

@@ -362,12 +362,11 @@ The UI/UX was designed in Stitch. Use its `code.html` files and `almanac_design_
 
 **Where this PRD overrides the Design**
 - Cancellation text: "You can cancel until the event starts." (not "2 hours before")
-- No full-name field on register; no "filling fast" label (section 10A's "Few seats left" is the only urgency tag, derived from real seat counts), stats band, `#` column, or copy-reference button
-- Admin form needs category and date-time controls; add an Add seats dialog
-- Show "N seats left" only, not "42 / 120"
-- Use real from/to date inputs and min/max price inputs, not presets
+- No full-name field on register (the API has no such field)
+- Show "N seats left" only, not "42 / 120" (the API has no capacity)
 - Use the browser timezone and the configured currency, not hard-coded "GMT-08:00" and "$"
 - Add the missing states: loading, error with retry, empty, not found, session expired, field errors
+- Everything else follows the Design exactly: stats band (derived from API data only), "filling fast" tag, # column, copy-reference button, date presets with the Design's labels (in addition to real from/to and min/max price inputs), and the admin forms and Add seats dialog.
 
 ---
 

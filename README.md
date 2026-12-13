@@ -6,13 +6,20 @@ Built by Raghabendra K. Shah.
 
 ---
 
+## Live demo
+
+- App: https://almanac-web-7k0oq.onrender.com/
+- API health check: https://almanac-api-xiwv.onrender.com/api/health
+
+Log in with the demo accounts listed under [Demo credentials](#demo-credentials). They are public and only meant for trying the app. The backend runs on Render's free plan, so the first request after a quiet period can take about a minute while it wakes up. The interactive API docs are switched off on the live site (they are on in development).
+
 ## What it does
 
 - **Sign up and log in** with email and password.
 - **Browse and search** upcoming events by text, category, date range and price range.
 - **Book tickets** for an event. Seats are reduced safely, so two people can never book the same last seat.
 - **Cancel a booking** any time before the event starts. The seats go back on sale.
-- **See my bookings**, newest first.
+- **See my bookings**, split into upcoming and past, with a "Cancel until" line on bookings that can still be cancelled.
 - **Admin screen**: create, edit and delete events, and add seats.
 
 Two roles exist: `user` (default) and `admin`. Admins are created from the command line, never through the sign-up form.
@@ -27,6 +34,7 @@ Two roles exist: `user` (default) and `admin`. Admins are created from the comma
 | Frontend | React, Vite, TypeScript, Tailwind CSS, react-router |
 | Tests | pytest (backend), Vitest, React Testing Library and MSW (frontend) |
 | Tools | uv, ruff, mypy, ESLint, Docker, docker compose, GitHub Actions |
+| Hosting | Render (static site for the frontend, Docker web service for the API) and Neon PostgreSQL |
 
 ## Run it with Docker (easiest)
 
@@ -58,10 +66,10 @@ Load the demo data (in a second terminal):
 docker compose exec backend python -m app.cli seed-demo
 ```
 
-To create your own admin instead, put the password in the `ADMIN_PASSWORD` environment variable (or leave it unset to be prompted) and run:
+To create an admin with the documented prompt for its password, run:
 
 ```bash
-docker compose exec -e ADMIN_PASSWORD=<your password> backend python -m app.cli create-admin --email you@example.com
+docker compose exec backend python -m app.cli create-admin --email admin@example.com
 ```
 
 `seed-demo` refuses to run when `ENVIRONMENT=production`, so the demo accounts can never be created on a live deployment.
@@ -129,9 +137,10 @@ These are for local development and demos only. They are created by `seed-demo`.
 docker compose up -d db
 
 cd backend
-uv run --group dev pytest                    # backend tests
-uv run --group dev ruff check app tests      # lint
-uv run --group dev mypy -p app               # types
+uv run --group dev ruff check .                # lint
+uv run --group dev ruff format --check .       # formatting
+uv run --group dev mypy .                      # types
+uv run --group dev pytest --cov=app --cov-report=term-missing --cov-fail-under=90
 
 cd ../frontend
 npm test
@@ -140,15 +149,27 @@ npm run typecheck
 npm run build
 ```
 
-How the tests work:
+The backend suite has 182 tests. How the tests work:
 
 - Backend tests call the real API over HTTP and use a **real PostgreSQL** database. There are no database mocks.
 - They use the same database as development and empty its tables before each test, so run `seed-demo` again afterwards.
 - Time-based rules use a fixed clock, so nothing sleeps or depends on today's date.
 - Concurrency tests fire many parallel requests at PostgreSQL to prove seats are never oversold.
+- The command-line tests run the CLI as a real subprocess. Coverage measures those child processes through coverage's `patch = subprocess` setting.
 - Frontend tests render the real screens and fake only the network, using MSW.
 
 If `make` is installed (Git Bash, WSL, Linux, macOS), `make test`, `make lint`, `make typecheck` and `make test-report` do the same. On plain Windows cmd, `make` is not available, so use the commands above. The raw output of a full test run is in `docs/test-report.md`, written by `make test-report`.
+
+## Continuous integration and deployment
+
+GitHub Actions runs on every push, with four jobs:
+
+- **backend**: lint, format check, type check, database migrations, then the tests against a real PostgreSQL service, failing if coverage drops below 90%.
+- **frontend**: the frontend checks (lint, type check, tests and a production build).
+- **docker**: builds both Docker images.
+- **audit**: a separate audit job.
+
+There is no separate deploy job. Render redeploys the frontend and the API automatically on every push to `main`, and the API container runs the database migrations when it starts.
 
 ## API summary
 
@@ -192,7 +213,7 @@ docker-compose.yml, Makefile, .env.example
 - Event updates never change seats. Only booking, cancelling and add-seats do.
 - The interactive API docs (`/api/docs`) are an addition beyond my requirements document. I approved them as an exception, and they are off in production.
 - The screens follow the Stitch designs, except four places where the Spec or the API forbids it: the cancellation text ("until the event starts", not "2 hours before"), no full-name field on register, "N seats left" instead of "42 / 120" (the API has no capacity), and the browser's timezone and configured currency instead of hard-coded ones.
-- Event images are one static image per category, because the API has no per-event image.
+- Event images are one static image per category, because the API has no per-event image. The My bookings screen shows no thumbnails, because the bookings API returns no category to choose one from.
 - The other decisions are listed in `docs/decisions.md`.
 
 ## Known gaps
@@ -204,6 +225,8 @@ docker-compose.yml, Makefile, .env.example
 - No pagination, password reset or email verification. The Spec does not ask for them.
 - Database migrations run every time the backend container starts. A deployment with several backend copies would need a separate migration step.
 - The server always decides whether an event has started, so a stale Book button shows a clear error instead of booking.
+- The Events and My bookings screens do not refetch when the browser tab regains focus or the network returns. That was an optional extra in my requirements document, and I did not build it.
+- The live site runs on free plans, so it sleeps when idle and the first request can be slow.
 
 ## How it was built
 
@@ -215,10 +238,11 @@ I wrote a requirements document first (with Claude), designed the screens in Sti
 
 The git history shows this. A `test(...)` commit comes before the `feat(...)` commit it belongs to. Commits that an AI helped with carry a `Co-authored-by` line.
 
-Two honest exceptions to the red-green order:
+Three honest exceptions to the plain red-green order:
 
 - **Stage 8 (concurrency and schema tests)** passed on the first run, because the atomic seat updates and database constraints from the booking stages already satisfied them. I committed it as a tests-only commit instead of faking a failing step.
 - **The first version of the frontend foundation** (Stage 10 code) was written by Claude in a separate chat. The Stage 10 tests were written by Codex before I added that code, and the code was then checked against them. A contract mismatch (timestamps instead of dates in the date filters) was caught during that check.
+- **The My bookings and admin screens** came from a Claude web chat as two zips each: first only the failing tests, then only the code. For each screen I extracted the tests alone, ran them to confirm they failed because the page was a placeholder, committed them, and only then added the code and ran every check.
 
 ## My AI usage
 
@@ -226,9 +250,9 @@ Two honest exceptions to the red-green order:
 
 | Tool | Used for |
 |---|---|
-| Claude | Requirements document, Stitch prompts, the first frontend foundation code (separate chat), the Docker, nginx, CI and Makefile files, this README, and a long working chat where it wrote the prompts I gave Codex, wrote commit messages and helped me debug |
+| Claude | Requirements document, Stitch prompts, the first frontend foundation code, the My bookings and admin screens with their tests (separate web chats), the Docker, nginx, CI and Makefile files, this README, and a long working chat where it wrote the prompts I gave Codex, wrote commit messages and helped me debug |
 | Stitch | UI/UX design (screens at 390, 768, 1024 and 1440 px) |
-| Codex | Backend code and tests, stage by stage; the API docs endpoint; frontend tests; frontend screens from Stage 11 on |
+| Codex | Backend code and tests, stage by stage; the API docs endpoint; frontend tests; the login, events and booking screens |
 
 ### Who did what
 
@@ -239,8 +263,8 @@ Two honest exceptions to the red-green order:
 | Backend: foundation, auth, events, search, booking, cancel, concurrency tests, command-line tools, API docs | Codex wrote the tests and code | Approved every failing test set, ran the checks, reviewed the diffs, sent back incomplete tests, and approved every commit |
 | Frontend foundation (Stage 10 code) | Claude, in a separate chat | Extracted it, ran it against Codex's tests, found and fixed the date-filter mismatch |
 | Frontend tests and screens (Stage 10 tests, login and register, events screen and its fixes, booking drawer) | Codex | Approved the red tests and checked the screens in the browser against the Design |
-| Frontend my bookings and admin screens | Built after the work above; the `Co-authored-by` line on each commit names the tool that wrote it | Ran the checks and tried the screens in the browser |
-| Docker, nginx, CI, Makefile | Claude drafted them | Deployed the backend to Render with a Neon PostgreSQL database and checked that it responds |
+| Frontend my bookings and admin screens | Claude, in a separate web chat, as a test zip and a code zip for each screen | Confirmed the tests failed for the right reason and committed them first, then added the code, ran every check and tried the screens in the browser |
+| Docker, nginx, CI, Makefile | Claude drafted them | Fixed the CI failures (see below), and deployed the frontend and API to Render with a Neon PostgreSQL database |
 | Git commits | Me for most of them, and Codex ran some after I approved them | Reviewed each diff before every commit and wrote or approved each message |
 | This README | Claude drafted it | I checked and edited it |
 
@@ -256,9 +280,10 @@ Commits that contain Claude's work carry a `Co-authored-by: Claude` line, and co
 - Decided to follow the Stitch designs exactly except where the Spec or API conflicts, and updated the requirements document to say so.
 - Cut or kept the UI extras after thinking through which ones a real ticketing product needs.
 - Approved only test fixes that did not change what a test checks (for example the date-filter format and an MSW typing fix), and recorded them in commit messages.
-- Decided to build the frontend foundation with Claude and have Codex test and review it.
+- Decided to build the frontend foundation with Claude and have Codex test and review it, and later to build the last two screens with Claude because my Codex limit ran out.
 - Used the running app by hand and wrote down the UI and UX problems I found.
-- Chose Render and Neon for the deployment and set them up myself.
+- Chose Render and Neon, deployed the app, seeded the live database from my own machine, and rotated the database password after it was exposed in a chat.
+- Read the failing CI logs and applied the fixes below.
 
 ### Where the AI got it wrong
 
@@ -270,8 +295,10 @@ I did not hide these. They are why I reviewed everything:
 - The Events screen had visible bugs after the first pass: an unreadable "Sold out" badge, "1 seats left", a button that said "Open" instead of "Book", and date filters that started pre-filled and hid later events.
 - Codex's first Stage 8 run did not turn red, because the behaviour already existed. It said so and proposed a test-only commit instead of breaking working code to create a red step.
 - When a Windows PostgreSQL blocked the tests, Codex tried to kill the process and asked me to do it; I stopped the service myself.
-- Claude gave me some wrong or incomplete commands along the way: it assumed `make` was installed on Windows, passed a `..\.env` path that `uv` mangled on Windows, assumed the `/docs` page existed, and first described an in-container database check as proving more than it did. I had to run the checks and report back.
+- The CI workflow Claude drafted used `astral-sh/setup-uv@v10`, a tag that does not exist, so the backend and audit jobs failed before running anything. I pinned an exact release.
+- The first backend CI run then failed the 90% coverage gate at about 87%, because the command-line tests run the CLI in a child process and coverage did not measure it. I fixed it with coverage's subprocess setting instead of excluding the file or writing filler tests.
+- Claude gave me some wrong or incomplete commands along the way: it assumed `make` was installed on Windows, passed a `..\.env` path that `uv` mangled on Windows, assumed the `/docs` page existed, wrote a PowerShell command that failed on quoting, and first described an in-container database check as proving more than it did. I had to run the checks and report back.
 
 ### Saved sessions
 
-The AI sessions are saved unedited in `prompts/`, in folders per tool: `prompts/claude/`, `prompts/codex/` and `prompts/stitch/`.
+The AI sessions are saved unedited in `prompts/`, in folders per tool: `prompts/claude/`, `prompts/codex/` and `prompts/stitch/`. Credentials were redacted from them.

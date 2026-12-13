@@ -90,12 +90,15 @@ describe('events screen', () => {
 
     expect(await screen.findByText('The Full House')).toBeInTheDocument();
     expect(screen.getByText('1 seat left')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Book' })).toBeEnabled();
+    const bookButtons = screen.getAllByRole('button', { name: 'Book' });
+    expect(bookButtons).toHaveLength(2);
+    for (const button of bookButtons) expect(button).toBeEnabled();
     expect(screen.queryByText('Open')).not.toBeInTheDocument();
-    expect(screen.getByText('Sold out', { selector: 'span' })).toHaveClass('text-on-error');
+    const soldOutBadge = screen.getAllByText('Sold out').find((element) => element.classList.contains('bg-sold-out'));
+    expect(soldOutBadge).toHaveClass('text-on-error');
     expect(screen.getByRole('heading', { name: /what's on, soon/i })).toBeInTheDocument();
-    expect(screen.getAllByRole('link', { name: /my bookings/i })).toHaveLength(1);
-    expect(screen.getAllByText(/GMT(?:[+-]\d{2}(?::\d{2})?)?/)).toHaveLength(1);
+    expect(screen.queryByRole('link', { name: 'My bookings ↗' })).not.toBeInTheDocument();
+    expect(screen.getAllByText(/^\d{2}:\d{2}$/)).toHaveLength(3);
     expect(screen.getByLabelText('From date')).toHaveValue('');
     expect(screen.getByLabelText('To date')).toHaveValue('');
   });

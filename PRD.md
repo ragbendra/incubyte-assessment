@@ -305,6 +305,49 @@ Tests: date and money formatting; filter-to-query conversion; safe redirect path
 
 ---
 
+## 10A. UI extras (frontend only)
+
+Rules. Build each extra inside the stage it belongs to, after that stage's required behavior is green. No new API, stored data or dependencies. Cut first if behind schedule. Messages use plain wording with no exclamation marks. Tests are limited to the four listed at the end.
+
+**Stage 11 (login, register)**
+- Show/hide password toggle (`aria-pressed`, resets to hidden when switching tabs).
+- `autocomplete`: `new-password` on register, `current-password` on login, `email` on email.
+- Static hints linked with `aria-describedby`: password "8 to 128 characters".
+- Inputs are at least 16px.
+- Document title "{Screen} — Almanac" per route. Focus moves to the h1 on navigation.
+
+**Stage 12 (events)**
+- Result count: "N upcoming" (or "N results" when filtered). No sold-out or low-seat summary counts.
+- "Few seats left" tag on a row when 0 < `seats_available` <= `LOW_SEATS_THRESHOLD` (code constant, 10).
+- Date shortcuts "Today" and "Next 7 days" fill the from and to inputs (today through today + 6, local time). They stay editable.
+- Filters mirrored into the query string using replace, not push. Refresh and shared links restore them. Invalid URL values are ignored silently.
+- Static (non-animated) loading placeholders with a visually hidden "Loading events" message.
+- Refetch Events and My bookings when the tab becomes visible or the browser comes back online, if the last fetch was more than 60 seconds ago. Skip while a dialog is open.
+
+**Stage 13 (booking drawer)**
+- Plural-aware wording. Stepper buttons disabled at their bounds. Quantity field uses `inputmode="numeric"`.
+- Refetch the events list after a successful booking.
+
+**Stage 14 (my bookings)**
+- "Cancel until {date and time, timezone}" line on each cancellable booking.
+- Cancel dialog reads "Cancel {n} ticket(s) for {event name}? The seats go back on sale immediately." No mention of refunds (there are no payments).
+- After cancelling, show "Booking cancelled. {n} seats returned." in the live region until the next action or navigation.
+
+**Stage 15 (admin)**
+- Event form and Add seats dialog ignore backdrop clicks. Escape and Cancel still close them, but neither works while a request is pending.
+- Admin date and time input has `min` set to now (the server still validates). Price input uses `inputmode="decimal"`.
+- Static hints: price "2 decimal places", code "letters, digits, hyphen".
+
+**Tests (only these)**
+- Filter URL round-trip, with an invalid value ignored.
+- Focus or reconnect refetch respects the 60-second throttle.
+- "Few seats left" tag derives from the list and the threshold.
+- "Cancel until" line appears only on cancellable bookings.
+
+**Decision-log entries:** low-seats threshold and label, "Next 7 days" instead of "This week", URL sync using replace, the 60-second refetch throttle, and how the backend reads `date_from` and `date_to` (calendar date in which timezone), so the Today shortcut is documented.
+
+---
+
 ## 11. Design (from Stitch)
 
 The UI/UX was designed in Stitch. Use its `code.html` files and `almanac_design_system.md` as a visual reference, rebuilt as React components. Do not copy the HTML, the Tailwind CDN script or the CDN icon font.
@@ -319,7 +362,7 @@ The UI/UX was designed in Stitch. Use its `code.html` files and `almanac_design_
 
 **Where this PRD overrides the Design**
 - Cancellation text: "You can cancel until the event starts." (not "2 hours before")
-- No full-name field on register; no "filling fast", stats band, `#` column, or copy-reference button
+- No full-name field on register; no "filling fast" label (section 10A's "Few seats left" is the only urgency tag, derived from real seat counts), stats band, `#` column, or copy-reference button
 - Admin form needs category and date-time controls; add an Add seats dialog
 - Show "N seats left" only, not "42 / 120"
 - Use real from/to date inputs and min/max price inputs, not presets

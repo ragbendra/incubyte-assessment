@@ -13,6 +13,7 @@ import { hasStarted } from '../lib/events';
 import { safeRedirectPath } from '../lib/redirect';
 import type { Category, Event, LoginResponse, User } from '../lib/types';
 import { PageHeader } from './PageHeader';
+import { BookingDrawer } from './BookingDrawer';
 import { Dialog } from '../components/Dialog';
 import { ArrowRightIcon, SlidersIcon } from '../components/icons';
 import concertImage from '../assets/images/category-concert.svg';
@@ -193,6 +194,7 @@ export function EventsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<ApiError | null>(null);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [bookingFor, setBookingFor] = useState<Event | null>(null);
   const searchRef = useRef<HTMLInputElement>(null);
   const rangeError = invalidRange(filters);
   const activeFilters = Object.keys(filtersToQuery(filters)).length > 0;
@@ -204,19 +206,22 @@ export function EventsPage() {
     if (params.toString() !== next.toString()) setParams(next, { replace: true });
   }, [params, query, setParams]);
 
-  const load = useCallback(async () => {
+  // `silent` refreshes the list in place (no skeleton, no error banner) so the open drawer and focus survive.
+  const load = useCallback(async (options: { silent?: boolean } = {}) => {
     if (rangeError) return;
-    setLoading(true);
-    setError(null);
+    if (!options.silent) {
+      setLoading(true);
+      setError(null);
+    }
     try {
       const response = activeFilters
         ? await api.get<{ items: Event[] }>('/events/search', { query })
         : await api.get<{ items: Event[] }>('/events');
       setItems(response.items);
     } catch (caught) {
-      setError(caught instanceof ApiError ? caught : new ApiError(0, 'NETWORK', "Can't reach the server. Check your connection and try again."));
+      if (!options.silent) setError(caught instanceof ApiError ? caught : new ApiError(0, 'NETWORK', "Can't reach the server. Check your connection and try again."));
     } finally {
-      setLoading(false);
+      if (!options.silent) setLoading(false);
     }
   }, [activeFilters, api, query, rangeError]);
 
@@ -268,10 +273,11 @@ export function EventsPage() {
           {loading && <div className="flex flex-col gap-base"><span className="sr-only">Loading events</span>{[1, 2, 3].map((row) => <div key={row} aria-hidden="true" className="h-[98px] rounded border border-line bg-surface" />)}</div>}
           {error && <div role="alert" className="rounded border border-error bg-error-surface p-base font-body text-body-md"><p>{error.message}</p><button type="button" onClick={() => void load()} className="mt-base min-h-[44px] rounded border border-muted px-md font-body text-label-md">Retry</button></div>}
           {!loading && !error && items.length === 0 && <section className="flex flex-col items-center gap-md rounded border border-line bg-surface p-2xl text-center"><p className="font-body text-body-lg text-ink">{activeFilters ? 'No events match your current filters.' : 'No upcoming events.'}</p>{activeFilters && <button type="button" onClick={() => setFilters(EMPTY_FILTERS)} className="min-h-[44px] rounded border border-muted px-base font-body text-label-md">Clear filters</button>}</section>}
-          {!loading && !error && items.length > 0 && <section aria-label="Events programme" className="flex flex-col gap-xl"><span className="font-mono text-mono-sm uppercase tracking-wider text-muted">[02 — Programme]</span>{groups.map(([day, events]) => <div key={day}><h2 className="sticky top-0 z-10 border-b border-line bg-paper py-sm font-mono text-mono-md uppercase tracking-wider text-ink">{day}</h2><div className="overflow-hidden rounded-b border-x border-b border-line bg-surface">{events.map((item) => <EventRow key={item.id} event={item} now={clock.now()} />)}</div></div>)}</section>}
+          {!loading && !error && items.length > 0 && <section aria-label="Events programme" className="flex flex-col gap-xl"><span className="font-mono text-mono-sm uppercase tracking-wider text-muted">[02 — Programme]</span>{groups.map(([day, events]) => <div key={day}><h2 className="sticky top-0 z-10 border-b border-line bg-paper py-sm font-mono text-mono-md uppercase tracking-wider text-ink">{day}</h2><div className="overflow-hidden rounded-b border-x border-b border-line bg-surface">{events.map((item) => <EventRow key={item.id} event={item} now={clock.now()} onBook={() => setBookingFor(item)} />)}</div></div>)}</section>}
         </div>
       </div>
     </main>
+    {bookingFor && <BookingDrawer event={bookingFor} onClose={() => setBookingFor(null)} onChanged={() => void load({ silent: true })} />}
     <Dialog open={filtersOpen} onClose={() => setFiltersOpen(false)} title="Filter events" variant="drawer">{filtersOpen && <div className="flex flex-col gap-lg">{controls}<button type="button" onClick={() => setFiltersOpen(false)} className="min-h-[44px] rounded border border-primary bg-primary px-base font-body text-label-md text-on-primary">Apply filters</button></div>}</Dialog>
   </>;
 }
@@ -291,7 +297,7 @@ function FilterControls({ filters, update, clear, today, nextWeek, searchRef }: 
   </>;
 }
 
-function EventRow({ event, now }: { event: Event; now: Date }) {
+function EventRow({ event, now, onBook }: { event: Event; now: Date; onBook: () => void }) {
   const started = hasStarted(event.starts_at, now);
   const soldOut = event.seats_available === 0;
   const disabled = started || soldOut;
@@ -301,7 +307,7 @@ function EventRow({ event, now }: { event: Event; now: Date }) {
   const part = (type: string) => parts.find((item) => item.type === type)?.value ?? '';
   return <article className="flex flex-col justify-between gap-base border-b border-line p-base last:border-b-0 md:flex-row md:items-center hover:bg-paper/40">
     <div className="flex min-w-0 items-start gap-base md:items-center"><div aria-hidden="true" className="flex w-[56px] shrink-0 flex-col items-center rounded bg-marigold px-xs py-sm text-on-marigold"><span className="font-mono text-mono-sm uppercase leading-none">{part('weekday')}</span><span className="font-headline text-title-md leading-tight">{part('day')}</span><span className="font-mono text-mono-sm uppercase leading-none">{part('month')}</span></div><img src={categoryImages[event.category]} alt={`${event.category} category`} width="160" height="120" loading="lazy" className="h-[48px] w-[64px] shrink-0 rounded border border-line object-cover sm:h-[66px] sm:w-[88px]" /><div className="flex min-w-0 flex-col gap-xs"><div className="flex flex-wrap items-center gap-sm"><time className="font-mono text-mono-sm uppercase text-muted">{formatTime(event.starts_at)}</time>{status && <span className={`inline-flex items-center gap-xs rounded px-sm py-xs font-mono text-mono-sm uppercase ${statusColour}`}><span className={`h-sm w-sm rounded-full ${status === 'Filling fast' ? 'bg-ink' : status === 'Sold out' ? 'bg-on-error' : 'bg-started'}`} />{status}</span>}</div><h3 className="font-headline text-title-md leading-snug text-ink">{event.name}</h3><div className="flex flex-wrap items-center gap-md text-body-md text-muted"><span>{event.venue}</span><span className="inline-flex items-center gap-xs font-mono text-mono-sm uppercase text-ink"><span className={`h-sm w-sm rounded-sm ${categoryColours[event.category]}`} />{event.category}</span></div></div></div>
-    <div className="flex shrink-0 items-center justify-between gap-lg pl-[72px] md:justify-end md:pl-0"><div className="flex flex-col gap-xs md:items-end"><span className="font-body text-label-md tabular-nums text-ink">{formatMoney(event.price, CURRENCY_CODE)}</span><span className="font-body text-body-md tabular-nums text-muted">{event.seats_available} {event.seats_available === 1 ? 'seat' : 'seats'} left</span>{status === 'Filling fast' && <span className="sr-only">Few seats left</span>}</div><button type="button" disabled={disabled} className="inline-flex min-h-[44px] items-center justify-center gap-sm rounded border border-primary bg-primary py-sm pr-sm pl-base font-body text-label-md text-on-primary disabled:cursor-not-allowed disabled:border-line disabled:bg-disabled-bg disabled:text-disabled-text"><span>{disabled ? status : 'Book'}</span>{!disabled && <span className="inline-flex h-[24px] w-[24px] items-center justify-center rounded bg-marigold text-on-marigold"><ArrowRightIcon size={16} /></span>}</button></div>
+    <div className="flex shrink-0 items-center justify-between gap-lg pl-[72px] md:justify-end md:pl-0"><div className="flex flex-col gap-xs md:items-end"><span className="font-body text-label-md tabular-nums text-ink">{formatMoney(event.price, CURRENCY_CODE)}</span><span className="font-body text-body-md tabular-nums text-muted">{event.seats_available} {event.seats_available === 1 ? 'seat' : 'seats'} left</span>{status === 'Filling fast' && <span className="sr-only">Few seats left</span>}</div><button type="button" disabled={disabled} onClick={onBook} className="inline-flex min-h-[44px] items-center justify-center gap-sm rounded border border-primary bg-primary py-sm pr-sm pl-base font-body text-label-md text-on-primary disabled:cursor-not-allowed disabled:border-line disabled:bg-disabled-bg disabled:text-disabled-text"><span>{disabled ? status : 'Book'}</span>{!disabled && <span className="inline-flex h-[24px] w-[24px] items-center justify-center rounded bg-marigold text-on-marigold"><ArrowRightIcon size={16} /></span>}</button></div>
   </article>;
 }
 

@@ -94,3 +94,8 @@ export function formatDayHeading(value: string | Date, options: DateOptions = {}
 export function formatDateTime(value: string | Date, options: DateOptions = {}): string {
   return `${formatDayHeading(value, options)}, ${formatTime(value, options)} ${formatTimezone(value, options)}`;
 }
+
+/** 42 -> "BK-000042". Shown in the interface only; the API and database use the plain id. */
+export function formatReference(bookingId: number): string {
+  return `BK-${String(bookingId).padStart(6, '0')}`;
+}

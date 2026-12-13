@@ -20,6 +20,25 @@ export interface Event {
   seats_available: number;
 }
 
+export type BookingStatus = 'confirmed' | 'cancelled';
+
+/** The part of an event that a booking carries with it. */
+export interface BookingEvent {
+  id: number;
+  name: string;
+  venue: string;
+  starts_at: string;
+}
+
+export interface Booking {
+  id: number;
+  event: BookingEvent;
+  tickets: number;
+  total_price: string;
+  booked_at: string;
+  status: BookingStatus;
+}
+
 /** Response of POST /api/auth/login. */
 export interface LoginResponse {
   access_token: string;

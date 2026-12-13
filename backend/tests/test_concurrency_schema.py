@@ -40,9 +40,7 @@ def create_event(api: Api, headers: dict[str, str], **changes: object) -> int:
     return cast(int, response.json()["id"])
 
 
-def parallel_statuses(
-    count: int, request: Callable[[TestClient], int]
-) -> list[int]:
+def parallel_statuses(count: int, request: Callable[[TestClient], int]) -> list[int]:
     barrier = Barrier(count)
 
     def send() -> int:
@@ -61,17 +59,25 @@ def test_parallel_bookings_sell_only_available_seats(api: Api) -> None:
 
     statuses = parallel_statuses(
         20,
-        lambda client: client.post(
-            f"/api/events/{event_id}/book",
-            headers=api.authorization(token),
-            json={"tickets": 1},
-        ).status_code,
+        lambda client: (
+            client.post(
+                f"/api/events/{event_id}/book",
+                headers=api.authorization(token),
+                json={"tickets": 1},
+            ).status_code
+        ),
     )
 
     assert statuses.count(201) == 10
     assert statuses.count(409) == 10
-    assert api.scalar("SELECT seats_available FROM events WHERE id = :id", id=event_id) == 0
-    assert api.scalar("SELECT count(*) FROM bookings WHERE event_id = :id", id=event_id) == 10
+    assert (
+        api.scalar("SELECT seats_available FROM events WHERE id = :id", id=event_id)
+        == 0
+    )
+    assert (
+        api.scalar("SELECT count(*) FROM bookings WHERE event_id = :id", id=event_id)
+        == 10
+    )
 
 
 def test_simultaneous_cancellations_return_seats_only_once(api: Api) -> None:
@@ -87,17 +93,25 @@ def test_simultaneous_cancellations_return_seats_only_once(api: Api) -> None:
 
     statuses = parallel_statuses(
         2,
-        lambda client: client.post(
-            f"/api/bookings/{booking.json()['id']}/cancel",
-            headers=api.authorization(token),
-        ).status_code,
+        lambda client: (
+            client.post(
+                f"/api/bookings/{booking.json()['id']}/cancel",
+                headers=api.authorization(token),
+            ).status_code
+        ),
     )
 
     assert sorted(statuses) == [200, 409]
-    assert api.scalar("SELECT seats_available FROM events WHERE id = :id", id=event_id) == 3
-    assert api.scalar(
-        "SELECT status FROM bookings WHERE id = :id", id=booking.json()["id"]
-    ) == "cancelled"
+    assert (
+        api.scalar("SELECT seats_available FROM events WHERE id = :id", id=event_id)
+        == 3
+    )
+    assert (
+        api.scalar(
+            "SELECT status FROM bookings WHERE id = :id", id=booking.json()["id"]
+        )
+        == "cancelled"
+    )
 
 
 def test_parallel_creates_with_one_code_return_conflicts_not_server_errors(
@@ -107,11 +121,13 @@ def test_parallel_creates_with_one_code_return_conflicts_not_server_errors(
 
     statuses = parallel_statuses(
         20,
-        lambda client: client.post(
-            "/api/events",
-            headers=api.authorization(token),
-            json=event_payload(code="EVT-RACE"),
-        ).status_code,
+        lambda client: (
+            client.post(
+                "/api/events",
+                headers=api.authorization(token),
+                json=event_payload(code="EVT-RACE"),
+            ).status_code
+        ),
     )
 
     assert statuses.count(201) == 1
@@ -125,13 +141,18 @@ def test_parallel_add_seats_adds_every_request(api: Api) -> None:
 
     statuses = parallel_statuses(
         20,
-        lambda client: client.post(
-            f"/api/events/{event_id}/add-seats", headers=headers, json={"seats": 1}
-        ).status_code,
+        lambda client: (
+            client.post(
+                f"/api/events/{event_id}/add-seats", headers=headers, json={"seats": 1}
+            ).status_code
+        ),
     )
 
     assert statuses == [200] * 20
-    assert api.scalar("SELECT seats_available FROM events WHERE id = :id", id=event_id) == 20
+    assert (
+        api.scalar("SELECT seats_available FROM events WHERE id = :id", id=event_id)
+        == 20
+    )
 
 
 def test_database_rejects_invalid_direct_writes(api: Api, test_engine: Engine) -> None:

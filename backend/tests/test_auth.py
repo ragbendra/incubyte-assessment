@@ -85,7 +85,12 @@ def test_register_creates_a_user_without_returning_a_password_hash(api: Api) -> 
     response = api.register()
 
     assert response.status_code == 201
-    assert response.json() == {"id": 1, "email": "user@example.com", "role": "user"}
+    assert response.json() == {
+        "id": 1,
+        "email": "user@example.com",
+        "full_name": "",
+        "role": "user",
+    }
 
 
 def test_register_normalizes_the_email_by_trimming_and_lowercasing(api: Api) -> None:

@@ -1,9 +1,12 @@
+import pytest
 from fastapi.testclient import TestClient
 
 from app.main import create_app
 
 
-def test_api_docs_and_schema_are_available_outside_production(monkeypatch) -> None:
+def test_api_docs_and_schema_are_available_outside_production(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     monkeypatch.setenv("ENVIRONMENT", "development")
 
     with TestClient(create_app()) as client:
@@ -14,7 +17,9 @@ def test_api_docs_and_schema_are_available_outside_production(monkeypatch) -> No
     assert schema.status_code == 200
 
 
-def test_api_docs_and_schema_are_not_available_in_production(monkeypatch) -> None:
+def test_api_docs_and_schema_are_not_available_in_production(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     monkeypatch.setenv("ENVIRONMENT", "production")
 
     with TestClient(create_app()) as client:

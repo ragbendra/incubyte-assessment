@@ -153,6 +153,18 @@ describe('booking drawer: opening and quantity', () => {
   });
 });
 
+describe('booking drawer: what the person sees before booking', () => {
+  it('describes the event, shows its code and who the booking is for', async () => {
+    serveEvents([event()]);
+    const { dialog } = await openDrawer();
+
+    expect(within(dialog).getByRole('heading', { name: 'About this event' })).toBeInTheDocument();
+    expect(within(dialog).getByText(/live music performance/i)).toBeInTheDocument();
+    expect(within(dialog).getByText('JAZZ-01')).toBeInTheDocument();
+    expect(within(dialog).getByText('claire@example.com')).toBeInTheDocument();
+  });
+});
+
 describe('booking drawer: success', () => {
   it('sends the ticket count as an integer and shows the server total, not the client calculation', async () => {
     serveEvents([event()]);

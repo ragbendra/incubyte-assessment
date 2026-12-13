@@ -129,6 +129,7 @@ describe('a rejected token', () => {
     renderApp('/events', { auth: userAuth, extra: <LoadEvents /> });
     await userEvent.click(screen.getByRole('button', { name: 'Load' }));
     await waitFor(() => expect(location()).toBe('/login?redirect=%2Fevents'));
+    expect(screen.getByText('Your session has expired. Sign in again.')).toBeInTheDocument();
     expect(localStorage.getItem(AUTH_STORAGE_KEY)).toBeNull();
   });
 });

@@ -42,7 +42,12 @@ def test_create_admin_creates_an_admin_from_the_environment_password(api: Api) -
     )
     login = api.login(ADMIN_EMAIL, DEMO_PASSWORD)
     assert login.status_code == 200
-    assert login.json()["user"] == {"id": 1, "email": ADMIN_EMAIL, "role": "admin"}
+    assert login.json()["user"] == {
+        "id": 1,
+        "email": ADMIN_EMAIL,
+        "full_name": "",
+        "role": "admin",
+    }
 
 
 def test_create_admin_is_a_no_op_for_an_existing_admin_and_refuses_a_user(

@@ -23,21 +23,24 @@ def create_event(api: Api, headers: dict[str, str], **changes: object) -> int:
         "/api/events", headers=headers, json=event_payload(**changes)
     )
     assert response.status_code == 201
-    return response.json()["id"]
+    event_id: int = response.json()["id"]
+    return event_id
 
 
 def book(api: Api, event_id: int, token: str, tickets: int) -> Response:
-    return api.client.post(
+    response: Response = api.client.post(
         f"/api/events/{event_id}/book",
         headers=api.authorization(token),
         json={"tickets": tickets},
     )
+    return response
 
 
 def cancel(api: Api, booking_id: int, token: str) -> Response:
-    return api.client.post(
+    response: Response = api.client.post(
         f"/api/bookings/{booking_id}/cancel", headers=api.authorization(token)
     )
+    return response
 
 
 def test_owner_cancels_a_booking_and_released_seats_can_be_booked(api: Api) -> None:

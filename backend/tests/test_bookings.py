@@ -28,15 +28,17 @@ def create_event(
         json=event_payload(**changes),
     )
     assert response.status_code == 201
-    return response.json()["id"]
+    event_id: int = response.json()["id"]
+    return event_id
 
 
 def book(api: Api, event_id: int, token: str, tickets: int) -> Response:
-    return api.client.post(
+    response: Response = api.client.post(
         f"/api/events/{event_id}/book",
         headers=api.authorization(token),
         json={"tickets": tickets},
     )
+    return response
 
 
 def test_user_books_tickets_and_seats_drop(api: Api) -> None:

@@ -55,23 +55,17 @@ describe('events screen', () => {
     expect(image).toHaveAttribute('loading', 'lazy');
   });
 
-  it('shows selectable stats derived from the returned events', async () => {
+  it('shows the result count once, without inactive filter buttons', async () => {
     server.use(
       http.get(`${API}/events`, () =>
-        HttpResponse.json({
-          items: [
-            event({ id: 1, seats_available: 42 }),
-            event({ id: 2, seats_available: 7 }),
-            event({ id: 3, seats_available: 0 }),
-          ],
-        }),
+        HttpResponse.json({ items: [event({ id: 1 }), event({ id: 2, seats_available: 0 })] }),
       ),
     );
     renderApp('/events', { auth: authAtTestTime, clock: fixedClock(NOW) });
 
-    expect(await screen.findByRole('button', { name: '3 upcoming' })).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByRole('button', { name: '1 filling fast' })).toHaveAttribute('aria-pressed', 'false');
-    expect(screen.getByRole('button', { name: '1 sold out' })).toHaveAttribute('aria-pressed', 'false');
+    expect(await screen.findByText('2 upcoming')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /\d+ (upcoming|filling fast|sold out)/i })).not.toBeInTheDocument();
+    expect(screen.getAllByRole('main')).toHaveLength(1);
   });
 
   it('uses clear, non-redundant labels for upcoming events', async () => {

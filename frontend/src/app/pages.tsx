@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { ApiError, type FieldError } from '../lib/api';
 import { useApi } from '../lib/api-context';
@@ -13,6 +13,8 @@ import { hasStarted } from '../lib/events';
 import { safeRedirectPath } from '../lib/redirect';
 import type { Category, Event, LoginResponse, User } from '../lib/types';
 import { PageHeader } from './PageHeader';
+import { Dialog } from '../components/Dialog';
+import { ArrowRightIcon, SlidersIcon } from '../components/icons';
 import concertImage from '../assets/images/category-concert.svg';
 import conferenceImage from '../assets/images/category-conference.svg';
 import sportsImage from '../assets/images/category-sports.svg';
@@ -190,6 +192,8 @@ export function EventsPage() {
   const [items, setItems] = useState<Event[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<ApiError | null>(null);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const searchRef = useRef<HTMLInputElement>(null);
   const rangeError = invalidRange(filters);
   const activeFilters = Object.keys(filtersToQuery(filters)).length > 0;
 
@@ -222,6 +226,17 @@ export function EventsPage() {
     return () => window.clearTimeout(timer);
   }, [activeFilters, load, rangeError]);
 
+  useEffect(() => {
+    function focusSearch(event: KeyboardEvent) {
+      if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement) return;
+      event.preventDefault();
+      searchRef.current?.focus();
+    }
+    window.addEventListener('keydown', focusSearch);
+    return () => window.removeEventListener('keydown', focusSearch);
+  }, []);
+
   function updateFilter<K extends keyof EventFilters>(key: K, value: EventFilters[K]) {
     setFilters((current) => ({ ...current, [key]: value }));
   }
@@ -234,58 +249,60 @@ export function EventsPage() {
   }
 
   const groups = groupByDay(items);
-  return (
-    <Page>
-      <PageHeader
-        kicker="Programme"
-        title={
-          <>
-            What&rsquo;s <em className="italic">on</em>
-          </>
-        }
-        description={`All times shown in your local timezone (${formatTimezone(clock.now())}).`}
-      />
-      <section aria-label="Event filters" className="grid gap-base rounded border border-line bg-surface p-base md:grid-cols-3">
-        <label className="flex flex-col gap-xs font-body text-label-md text-ink">
-          Search events
-          <input aria-label="Search events" type="search" value={filters.q} onChange={(event) => updateFilter('q', event.target.value)} className="min-h-[44px] rounded border border-muted bg-paper px-md text-body-lg" />
-        </label>
-        <label className="flex flex-col gap-xs font-body text-label-md text-ink">
-          Category
-          <select value={filters.category} onChange={(event) => updateFilter('category', event.target.value)} className="min-h-[44px] rounded border border-muted bg-paper px-md text-body-lg">
-            <option value="">All categories</option>
-            <option value="concert">Concert</option><option value="conference">Conference</option><option value="sports">Sports</option><option value="theatre">Theatre</option>
-          </select>
-        </label>
-        <div className="flex flex-wrap items-end gap-sm">
-          <button type="button" onClick={() => setDateRange(0)} className="min-h-[44px] rounded border border-muted px-md font-body text-label-md">Today</button>
-          <button type="button" onClick={() => setDateRange(6)} className="min-h-[44px] rounded border border-muted px-md font-body text-label-md">Next 7 days</button>
-          <button type="button" onClick={() => setFilters(EMPTY_FILTERS)} className="min-h-[44px] rounded border border-muted px-md font-body text-label-md">Clear filters</button>
+  const controls = <FilterControls filters={filters} update={updateFilter} clear={() => setFilters(EMPTY_FILTERS)} today={() => setDateRange(0)} nextWeek={() => setDateRange(6)} searchRef={searchRef} />;
+  const filling = items.filter((item) => item.seats_available > 0 && item.seats_available <= 10).length;
+  const soldOut = items.filter((item) => item.seats_available === 0).length;
+  return <>
+    <section className="masthead-grid border-b border-line">
+      <div className="mx-auto flex max-w-[1200px] flex-col justify-between gap-lg px-base py-xl sm:px-xl md:flex-row md:items-end">
+        <div className="flex flex-col gap-xs"><span className="mb-xs inline-flex w-fit items-center gap-sm rounded border border-line bg-surface px-sm py-xs font-mono text-mono-sm uppercase tracking-wider text-ink"><span className="h-sm w-sm rounded-sm bg-marigold" />Box Office Programme</span><h1 tabIndex={-1} className="font-headline text-display-lg-mobile text-ink focus:outline-none md:font-serif-display md:text-display-lg">What&rsquo;s on, <em className="italic">this week</em></h1><p className="font-body text-body-lg text-muted">All times shown in your local timezone ({formatTimezone(clock.now())}). Press <kbd className="rounded border border-line bg-surface px-xs font-mono text-mono-sm">/</kbd> to search.</p></div>
+        <Link to="/my-bookings" className="hidden min-h-[44px] items-center gap-xs rounded px-sm font-mono text-mono-sm uppercase tracking-wider text-ink md:inline-flex">My bookings ↗</Link>
+      </div><div className="hatched-divider h-[10px] border-t border-line" />
+    </section>
+    <main className="mx-auto w-full max-w-[1200px] flex-1 px-base py-xl pb-[80px] sm:px-xl md:pb-2xl">
+      <div className="lg:grid lg:grid-cols-[280px_1fr] lg:gap-2xl">
+        <aside aria-label="Filter events" className="sticky top-xl hidden self-start rounded border border-line bg-surface p-base lg:flex lg:flex-col lg:gap-lg"><div className="flex items-center justify-between border-b border-line pb-sm font-mono text-mono-sm uppercase tracking-wider"><span>[01 — Filters]</span><span>{items.length} results</span></div>{controls}</aside>
+        <div className="flex min-w-0 flex-col gap-xl">
+          <div className="flex items-center justify-between lg:hidden"><button type="button" onClick={() => setFiltersOpen(true)} className="inline-flex min-h-[44px] items-center gap-sm rounded border border-muted bg-surface px-base font-body text-label-md"><SlidersIcon size={18} />Filters</button><span className="font-mono text-mono-sm text-muted">{items.length} results</span></div>
+          <div className="flex flex-wrap gap-sm" aria-label="Event summary"><button type="button" aria-pressed="true" className="inline-flex min-h-[44px] items-center gap-xs rounded border border-indigo bg-indigo px-md font-mono text-mono-sm uppercase tracking-wider text-on-primary">{items.length} {activeFilters ? 'results' : 'upcoming'}</button><button type="button" aria-pressed="false" className="inline-flex min-h-[44px] items-center gap-xs rounded border border-line bg-surface px-md font-mono text-mono-sm uppercase tracking-wider"><span className="h-sm w-sm rounded-sm bg-marigold" />{filling} filling fast</button><button type="button" aria-pressed="false" className="inline-flex min-h-[44px] items-center gap-xs rounded border border-line bg-surface px-md font-mono text-mono-sm uppercase tracking-wider"><span className="h-sm w-sm rounded-sm bg-sold-out" />{soldOut} sold out</button></div>
+          {rangeError && <p role="alert" className="font-body text-body-md text-error">{rangeError}</p>}
+          {loading && <div className="flex flex-col gap-base"><span className="sr-only">Loading events</span>{[1, 2, 3].map((row) => <div key={row} aria-hidden="true" className="h-[98px] rounded border border-line bg-surface" />)}</div>}
+          {error && <div role="alert" className="rounded border border-error bg-error-surface p-base font-body text-body-md"><p>{error.message}</p><button type="button" onClick={() => void load()} className="mt-base min-h-[44px] rounded border border-muted px-md font-body text-label-md">Retry</button></div>}
+          {!loading && !error && items.length === 0 && <section className="flex flex-col items-center gap-md rounded border border-line bg-surface p-2xl text-center"><p className="font-body text-body-lg text-ink">{activeFilters ? 'No events match your current filters.' : 'No upcoming events.'}</p>{activeFilters && <button type="button" onClick={() => setFilters(EMPTY_FILTERS)} className="min-h-[44px] rounded border border-muted px-base font-body text-label-md">Clear filters</button>}</section>}
+          {!loading && !error && items.length > 0 && <section aria-label="Events programme" className="flex flex-col gap-xl"><span className="font-mono text-mono-sm uppercase tracking-wider text-muted">[02 — Programme]</span>{groups.map(([day, events]) => <div key={day}><h2 className="sticky top-0 z-10 border-b border-line bg-paper py-sm font-mono text-mono-md uppercase tracking-wider text-ink">{day}</h2><div className="overflow-hidden rounded-b border-x border-b border-line bg-surface">{events.map((item) => <EventRow key={item.id} event={item} now={clock.now()} />)}</div></div>)}</section>}
         </div>
-        <label className="flex flex-col gap-xs font-body text-label-md text-ink">From date<input aria-label="From date" type="date" value={filters.dateFrom} onChange={(event) => updateFilter('dateFrom', event.target.value)} className="min-h-[44px] rounded border border-muted bg-paper px-md" /></label>
-        <label className="flex flex-col gap-xs font-body text-label-md text-ink">To date<input aria-label="To date" type="date" value={filters.dateTo} onChange={(event) => updateFilter('dateTo', event.target.value)} className="min-h-[44px] rounded border border-muted bg-paper px-md" /></label>
-        <label className="flex flex-col gap-xs font-body text-label-md text-ink">Minimum price<input aria-label="Minimum price" type="number" inputMode="decimal" value={filters.priceMin} onChange={(event) => updateFilter('priceMin', event.target.value)} className="min-h-[44px] rounded border border-muted bg-paper px-md" /></label>
-        <label className="flex flex-col gap-xs font-body text-label-md text-ink">Maximum price<input aria-label="Maximum price" type="number" inputMode="decimal" value={filters.priceMax} onChange={(event) => updateFilter('priceMax', event.target.value)} className="min-h-[44px] rounded border border-muted bg-paper px-md" /></label>
-      </section>
-      {rangeError && <p role="alert" className="font-body text-body-md text-error">{rangeError}</p>}
-      {loading && <div className="rounded border border-line bg-surface p-xl"><span className="sr-only">Loading events</span><div aria-hidden="true" className="h-[88px] rounded bg-paper" /></div>}
-      {error && <div role="alert" className="rounded border border-error bg-error-surface p-base font-body text-body-md"><p>{error.message}</p><button type="button" onClick={() => void load()} className="mt-base min-h-[44px] rounded border border-muted px-md font-body text-label-md">Retry</button></div>}
-      {!loading && !error && items.length === 0 && <p className="rounded border border-line bg-surface p-xl font-body text-body-lg">{activeFilters ? 'No events match your current filters.' : 'No upcoming events.'}</p>}
-      {!loading && !error && items.length > 0 && <section aria-label="Upcoming events" className="flex flex-col gap-lg"><p className="font-mono text-mono-sm text-muted">{items.length} {activeFilters ? 'results' : 'upcoming'}</p>{groups.map(([day, events]) => <div key={day} className="rounded border border-line bg-surface"><h2 className="border-b border-line px-base py-sm font-headline text-heading-md text-ink">{day}</h2>{events.map((item) => <EventRow key={item.id} event={item} now={clock.now()} />)}</div>)}</section>}
-    </Page>
-  );
+      </div>
+    </main>
+    <Dialog open={filtersOpen} onClose={() => setFiltersOpen(false)} title="Filter events" variant="drawer">{filtersOpen && <div className="flex flex-col gap-lg">{controls}<button type="button" onClick={() => setFiltersOpen(false)} className="min-h-[44px] rounded border border-primary bg-primary px-base font-body text-label-md text-on-primary">Apply filters</button></div>}</Dialog>
+  </>;
 }
 
 const categoryImages: Record<Category, string> = { concert: concertImage, conference: conferenceImage, sports: sportsImage, theatre: theatreImage };
+const categoryColours: Record<Category, string> = { concert: 'bg-concert', conference: 'bg-conference', sports: 'bg-sports', theatre: 'bg-theatre' };
+
+function FilterControls({ filters, update, clear, today, nextWeek, searchRef }: { filters: EventFilters; update: <K extends keyof EventFilters>(key: K, value: EventFilters[K]) => void; clear: () => void; today: () => void; nextWeek: () => void; searchRef: React.RefObject<HTMLInputElement | null> }) {
+  return <>
+    <label className="flex flex-col gap-xs font-body text-label-md text-ink">Search<div className="relative"><span aria-hidden="true" className="absolute top-1/2 left-md -translate-y-1/2 text-muted">⌕</span><input ref={searchRef} aria-label="Search events" type="search" placeholder="Title or venue" value={filters.q} onChange={(event) => update('q', event.target.value)} className="min-h-[44px] w-full rounded border border-muted bg-paper py-sm pr-md pl-2xl text-body-lg" /></div></label>
+    <div className="flex flex-col gap-xs"><span className="font-body text-label-md text-ink">Category</span>{(['concert', 'conference', 'sports', 'theatre'] as const).map((category) => <button key={category} type="button" aria-pressed={filters.category === category} onClick={() => update('category', filters.category === category ? '' : category)} className={`inline-flex min-h-[44px] items-center gap-sm rounded border px-md font-body text-label-md capitalize ${filters.category === category ? 'border-indigo bg-marigold text-on-marigold' : 'border-muted bg-surface text-ink'}`}><span className={`h-sm w-sm rounded-sm ${categoryColours[category]}`} />{category}</button>)}</div>
+    <div className="grid grid-cols-2 gap-sm"><button type="button" onClick={today} className="min-h-[44px] rounded border border-muted bg-surface px-sm font-body text-label-md">Today</button><button type="button" onClick={nextWeek} className="min-h-[44px] rounded border border-muted bg-surface px-sm font-body text-label-md">Next 7 days</button></div>
+    <label className="flex flex-col gap-xs font-body text-label-md text-ink">From date<input aria-label="From date" type="date" value={filters.dateFrom} onChange={(event) => update('dateFrom', event.target.value)} className="min-h-[44px] rounded border border-muted bg-paper px-md" /></label>
+    <label className="flex flex-col gap-xs font-body text-label-md text-ink">To date<input aria-label="To date" type="date" value={filters.dateTo} onChange={(event) => update('dateTo', event.target.value)} className="min-h-[44px] rounded border border-muted bg-paper px-md" /></label>
+    <div className="grid grid-cols-2 gap-sm"><label className="flex flex-col gap-xs font-body text-label-md text-ink">Minimum price<input aria-label="Minimum price" type="number" inputMode="decimal" value={filters.priceMin} onChange={(event) => update('priceMin', event.target.value)} className="min-h-[44px] rounded border border-muted bg-paper px-md" /></label><label className="flex flex-col gap-xs font-body text-label-md text-ink">Maximum price<input aria-label="Maximum price" type="number" inputMode="decimal" value={filters.priceMax} onChange={(event) => update('priceMax', event.target.value)} className="min-h-[44px] rounded border border-muted bg-paper px-md" /></label></div>
+    <button type="button" onClick={clear} className="min-h-[44px] rounded border border-muted bg-surface px-md font-body text-label-md text-ink">Clear filters</button>
+  </>;
+}
 
 function EventRow({ event, now }: { event: Event; now: Date }) {
   const started = hasStarted(event.starts_at, now);
   const soldOut = event.seats_available === 0;
   const disabled = started || soldOut;
-  return <article className="flex flex-col gap-base border-b border-line p-base last:border-b-0 sm:flex-row sm:items-center">
-    <img src={categoryImages[event.category]} alt={`${event.category} category`} width="160" height="120" loading="lazy" className="h-[66px] w-[88px] rounded object-cover" />
-    <div className="min-w-0 flex-1"><p className="font-mono text-mono-sm uppercase text-muted">{event.category}</p><h3 className="font-headline text-heading-md text-ink">{event.name}</h3><p className="font-body text-body-md text-muted">{event.venue} · {formatDateTime(event.starts_at)}</p><p className="font-body text-body-md text-muted">{formatMoney(event.price, CURRENCY_CODE)}</p><p className="font-body text-body-md text-muted">{event.seats_available} seats left</p>{event.seats_available > 0 && event.seats_available <= 10 && <span className="inline-block rounded bg-marigold px-sm py-xs font-body text-body-md text-ink">Few seats left</span>}</div>
-    <button type="button" disabled={disabled} className="min-h-[44px] rounded border border-primary bg-primary px-base font-body text-label-md text-on-primary disabled:cursor-not-allowed disabled:bg-paper disabled:text-muted">{started ? 'Started' : soldOut ? 'Sold out' : 'Book'}</button>
+  const status = started ? 'Started' : soldOut ? 'Sold out' : event.seats_available <= 10 ? 'Filling fast' : 'Open';
+  const statusColour = started ? 'bg-started text-started' : soldOut ? 'bg-sold-out text-sold-out' : event.seats_available <= 10 ? 'bg-marigold text-on-marigold' : 'bg-open text-open';
+  const parts = new Intl.DateTimeFormat('en-US', { weekday: 'short', day: '2-digit', month: 'short' }).formatToParts(new Date(event.starts_at));
+  const part = (type: string) => parts.find((item) => item.type === type)?.value ?? '';
+  return <article className="flex flex-col justify-between gap-base border-b border-line p-base last:border-b-0 md:flex-row md:items-center hover:bg-paper/40">
+    <div className="flex min-w-0 items-start gap-base md:items-center"><div aria-hidden="true" className="flex w-[56px] shrink-0 flex-col items-center rounded bg-marigold px-xs py-sm text-on-marigold"><span className="font-mono text-mono-sm uppercase leading-none">{part('weekday')}</span><span className="font-headline text-title-md leading-tight">{part('day')}</span><span className="font-mono text-mono-sm uppercase leading-none">{part('month')}</span></div><img src={categoryImages[event.category]} alt={`${event.category} category`} width="160" height="120" loading="lazy" className="h-[48px] w-[64px] shrink-0 rounded border border-line object-cover sm:h-[66px] sm:w-[88px]" /><div className="flex min-w-0 flex-col gap-xs"><div className="flex flex-wrap items-center gap-sm"><time className="font-mono text-mono-sm uppercase text-muted">{formatDateTime(event.starts_at).split(', ')[1]}</time><span className={`inline-flex items-center gap-xs rounded px-sm py-xs font-mono text-mono-sm uppercase ${status === 'Filling fast' ? statusColour : 'border border-line bg-paper ' + statusColour}`}><span className={`h-sm w-sm rounded-full ${status === 'Filling fast' ? 'bg-ink' : statusColour.split(' ')[0]}`} />{status}</span></div><h3 className="font-headline text-title-md leading-snug text-ink">{event.name}</h3><div className="flex flex-wrap items-center gap-md text-body-md text-muted"><span>{event.venue}</span><span className="inline-flex items-center gap-xs font-mono text-mono-sm uppercase text-ink"><span className={`h-sm w-sm rounded-sm ${categoryColours[event.category]}`} />{event.category}</span></div></div></div>
+    <div className="flex shrink-0 items-center justify-between gap-lg pl-[72px] md:justify-end md:pl-0"><div className="flex flex-col gap-xs md:items-end"><span className="font-body text-label-md tabular-nums text-ink">{formatMoney(event.price, CURRENCY_CODE)}</span><span className="font-body text-body-md tabular-nums text-muted">{event.seats_available} seats left</span>{status === 'Filling fast' && <span className="sr-only">Few seats left</span>}</div><button type="button" disabled={disabled} className="inline-flex min-h-[44px] items-center justify-center gap-sm rounded border border-primary bg-primary py-sm pr-sm pl-base font-body text-label-md text-on-primary disabled:cursor-not-allowed disabled:border-line disabled:bg-disabled-bg disabled:text-disabled-text"><span>{status === 'Filling fast' ? 'Book' : status}</span>{!disabled && <span className="inline-flex h-[24px] w-[24px] items-center justify-center rounded bg-marigold text-on-marigold"><ArrowRightIcon size={16} /></span>}</button></div>
   </article>;
 }
 

@@ -74,6 +74,32 @@ describe('events screen', () => {
     expect(screen.getByRole('button', { name: '1 sold out' })).toHaveAttribute('aria-pressed', 'false');
   });
 
+  it('uses clear, non-redundant labels for upcoming events', async () => {
+    server.use(
+      http.get(`${API}/events`, () =>
+        HttpResponse.json({
+          items: [
+            event({ id: 1, name: 'The Full House', seats_available: 0 }),
+            event({ id: 2, name: 'One remaining', seats_available: 1 }),
+            event({ id: 3, name: 'Open programme', seats_available: 42 }),
+          ],
+        }),
+      ),
+    );
+    renderApp('/events', { auth: authAtTestTime, clock: fixedClock(NOW) });
+
+    expect(await screen.findByText('The Full House')).toBeInTheDocument();
+    expect(screen.getByText('1 seat left')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Book' })).toBeEnabled();
+    expect(screen.queryByText('Open')).not.toBeInTheDocument();
+    expect(screen.getByText('Sold out', { selector: 'span' })).toHaveClass('text-on-error');
+    expect(screen.getByRole('heading', { name: /what's on, soon/i })).toBeInTheDocument();
+    expect(screen.getAllByRole('link', { name: /my bookings/i })).toHaveLength(1);
+    expect(screen.getAllByText(/GMT(?:[+-]\d{2}(?::\d{2})?)?/)).toHaveLength(1);
+    expect(screen.getByLabelText('From date')).toHaveValue('');
+    expect(screen.getByLabelText('To date')).toHaveValue('');
+  });
+
   it('shows an error state and retries the failed request', async () => {
     const retry = vi.fn();
     server.use(http.get(`${API}/events`, () => HttpResponse.error()));

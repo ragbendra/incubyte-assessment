@@ -7,7 +7,8 @@ import { AppShell } from './AppShell';
 import { RequireAdmin, RequireAuth, RequireGuest } from './guards';
 import { EventsPage } from './EventsPage';
 import { LoginPage } from './LoginPage';
-import { AdminPage, MyBookingsPage, NotFoundPage } from './pages';
+import { MyBookingsPage } from './MyBookingsPage';
+import { AdminPage, NotFoundPage } from './pages';
 
 export function AppProviders({ children, clock = systemClock }: { children: ReactNode; clock?: Clock }) {
   return (

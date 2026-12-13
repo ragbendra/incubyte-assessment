@@ -3,12 +3,13 @@ import { Navigate, Route, Routes } from 'react-router';
 import { ApiProvider } from '../lib/api-context';
 import { AuthProvider } from '../lib/auth';
 import { ClockProvider, systemClock, type Clock } from '../lib/clock';
+import { AdminPage } from './AdminPage';
 import { AppShell } from './AppShell';
 import { RequireAdmin, RequireAuth, RequireGuest } from './guards';
 import { EventsPage } from './EventsPage';
 import { LoginPage } from './LoginPage';
 import { MyBookingsPage } from './MyBookingsPage';
-import { AdminPage, NotFoundPage } from './pages';
+import { NotFoundPage } from './pages';
 
 export function AppProviders({ children, clock = systemClock }: { children: ReactNode; clock?: Clock }) {
   return (

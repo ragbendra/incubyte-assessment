@@ -2,29 +2,11 @@ import { Link } from 'react-router';
 import { useDocumentTitle } from '../lib/document-title';
 import { PageHeader } from './PageHeader';
 
-// Admin is a placeholder until stage 15.
-
 export function Page({ children }: { children: React.ReactNode }) {
   return (
     <div className="mx-auto w-full max-w-[1200px] flex-1 px-base py-2xl sm:px-xl">
       <div className="flex flex-col gap-xl">{children}</div>
     </div>
-  );
-}
-
-export function AdminPage() {
-  useDocumentTitle('Admin');
-  return (
-    <Page>
-      <PageHeader
-        kicker="Programme management"
-        title={
-          <>
-            Events <em className="italic">programme</em>
-          </>
-        }
-      />
-    </Page>
   );
 }
 

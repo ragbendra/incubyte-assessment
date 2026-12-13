@@ -55,6 +55,25 @@ describe('events screen', () => {
     expect(image).toHaveAttribute('loading', 'lazy');
   });
 
+  it('shows selectable stats derived from the returned events', async () => {
+    server.use(
+      http.get(`${API}/events`, () =>
+        HttpResponse.json({
+          items: [
+            event({ id: 1, seats_available: 42 }),
+            event({ id: 2, seats_available: 7 }),
+            event({ id: 3, seats_available: 0 }),
+          ],
+        }),
+      ),
+    );
+    renderApp('/events', { auth: authAtTestTime, clock: fixedClock(NOW) });
+
+    expect(await screen.findByRole('button', { name: '3 upcoming' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: '1 filling fast' })).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByRole('button', { name: '1 sold out' })).toHaveAttribute('aria-pressed', 'false');
+  });
+
   it('shows an error state and retries the failed request', async () => {
     const retry = vi.fn();
     server.use(http.get(`${API}/events`, () => HttpResponse.error()));

@@ -120,8 +120,6 @@ npm run dev
 
 The frontend calls `/api`, and the Vite dev server forwards those requests to the backend on port 8000. In the Docker setup, nginx does the same on one address.
 
-Note: every backend test run empties the tables of the development database, so run `seed-demo` again before you click around.
-
 ## Demo credentials
 
 These are for local development and demos only. They are created by `seed-demo`. If the admin account is missing after seeding, create it with `create-admin` as shown above.
@@ -149,16 +147,16 @@ npm run typecheck
 npm run build
 ```
 
-The backend suite has 182 tests. How the tests work:
+The backend suite has 182 tests with 99% coverage, and the frontend suite has 265 tests. The raw output of both runs is in [docs/test-report-backend.txt](docs/test-report-backend.txt) and [docs/test-report-frontend.txt](docs/test-report-frontend.txt), not edited. How the tests work:
 
 - Backend tests call the real API over HTTP and use a **real PostgreSQL** database. There are no database mocks.
-- They use the same database as development and empty its tables before each test, so run `seed-demo` again afterwards.
+- Tests run on a separate database, `almanac_test`. It is derived from `DATABASE_URL` by adding `_test` to the name, and it is created automatically if it does not exist. Every test starts with empty tables, so your development data is never touched.
 - Time-based rules use a fixed clock, so nothing sleeps or depends on today's date.
 - Concurrency tests fire many parallel requests at PostgreSQL to prove seats are never oversold.
 - The command-line tests run the CLI as a real subprocess. Coverage measures those child processes through coverage's `patch = subprocess` setting.
 - Frontend tests render the real screens and fake only the network, using MSW.
 
-If `make` is installed (Git Bash, WSL, Linux, macOS), `make test`, `make lint`, `make typecheck` and `make test-report` do the same. On plain Windows cmd, `make` is not available, so use the commands above. The raw output of a full test run is in `docs/test-report.md`, written by `make test-report`.
+If `make` is installed (Git Bash, WSL, Linux, macOS), `make test`, `make lint`, `make typecheck` and `make test-report` do the same. On plain Windows cmd, `make` is not available, so use the commands above. `make test-report` writes the same kind of output to `docs/test-report.md`.
 
 ## Continuous integration and deployment
 
@@ -302,3 +300,26 @@ I did not hide these. They are why I reviewed everything:
 ### Saved sessions
 
 The AI sessions are saved unedited in `prompts/`, in folders per tool: `prompts/claude/`, `prompts/codex/` and `prompts/stitch/`. Credentials were redacted from them.
+
+## Screenshots
+
+**Login and sign up**
+
+![Login](docs/screenshots/login.png)
+
+**Upcoming events, with search and filters**
+
+![Events](docs/screenshots/events.png)
+
+**Booking drawer: choosing the number of tickets**
+
+![Booking drawer](docs/screenshots/booking.png)
+
+**My bookings: upcoming and past, with Cancel**
+
+![My bookings](docs/screenshots/my-bookings.png)
+
+**Admin screen: events table, add, edit, delete and add seats**
+
+![Admin](docs/screenshots/admin.png)
+

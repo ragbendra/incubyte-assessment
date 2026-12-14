@@ -1,0 +1,290 @@
+
+> almanac-frontend@0.1.0 test
+> vitest run --reporter=verbose
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90mC:/Users/Ragha/Downloads/Incubyte-assessment/frontend[39m
+
+ [32m✓[39m src/components/Dialog.test.tsx[2m > [22mDialog[2m > [22mis hidden until opened and then shows its title and content[32m 288[2mms[22m[39m
+ [32m✓[39m src/components/Dialog.test.tsx[2m > [22mDialog[2m > [22masks to close when Escape is pressed[32m 40[2mms[22m[39m
+ [32m✓[39m src/components/Dialog.test.tsx[2m > [22mDialog[2m > [22mignores Escape and the close button while locked[32m 23[2mms[22m[39m
+ [32m✓[39m src/components/Dialog.test.tsx[2m > [22mDialog[2m > [22mcloses when the backdrop is clicked but not when the panel is[32m 128[2mms[22m[39m
+ [32m✓[39m src/components/Dialog.test.tsx[2m > [22mDialog[2m > [22mignores backdrop clicks when asked to[32m 18[2mms[22m[39m
+ [32m✓[39m src/components/Dialog.test.tsx[2m > [22mDialog[2m > [22mreturns focus to the button that opened it[32m 157[2mms[22m[39m
+ [32m✓[39m src/app/routes.test.tsx[2m > [22mroute guards for logged-out visitors[2m > [22msends a visitor to /login and remembers where they were going[33m 428[2mms[22m[39m
+ [32m✓[39m src/app/routes.test.tsx[2m > [22mroute guards for logged-out visitors[2m > [22mkeeps the query string of the page they asked for[32m 46[2mms[22m[39m
+ [32m✓[39m src/app/routes.test.tsx[2m > [22mroute guards for logged-out visitors[2m > [22msends a visitor away from /admin to /login too[32m 63[2mms[22m[39m
+ [32m✓[39m src/app/routes.test.tsx[2m > [22mroute guards for logged-out visitors[2m > [22mlets a visitor see the login page[32m 32[2mms[22m[39m
+ [32m✓[39m src/app/routes.test.tsx[2m > [22mroute guards for logged-out visitors[2m > [22mshows Not found for an unknown path instead of the login page[32m 36[2mms[22m[39m
+ [32m✓[39m src/app/auth-pages.test.tsx[2m > [22mlogin and registration[2m > [22masks only for email and password to sign in, and for name and a repeated password to register[33m 588[2mms[22m[39m
+ [32m✓[39m src/app/routes.test.tsx[2m > [22mroute guards for logged-out visitors[2m > [22mdrops an expired stored session and treats the visitor as logged out[32m 44[2mms[22m[39m
+ [32m✓[39m src/app/admin-page.test.tsx[2m > [22madmin: loading the events table[2m > [22mshows a loading message first, then the events from GET /events with the admin token[33m 641[2mms[22m[39m
+ [32m✓[39m src/app/my-bookings-page.test.tsx[2m > [22mmy bookings: loading the list[2m > [22mshows a loading message first and then the bookings from GET /bookings/me[33m 683[2mms[22m[39m
+ [32m✓[39m src/app/my-bookings-page.test.tsx[2m > [22mmy bookings: loading the list[2m > [22mshows an empty state with a way to browse events when there are no bookings[32m 126[2mms[22m[39m
+ [32m✓[39m src/app/routes.test.tsx[2m > [22mroute guards for signed-in users[2m > [22msends / to /events[32m 112[2mms[22m[39m
+ [32m✓[39m src/app/routes.test.tsx[2m > [22mroute guards for signed-in users[2m > [22mshows My bookings[32m 57[2mms[22m[39m
+ [32m✓[39m src/app/events-page.test.tsx[2m > [22mevents screen[2m > [22mshows a labelled loading placeholder, then groups local-day results with local image assets and seat status[33m 868[2mms[22m[39m
+ [32m✓[39m src/app/routes.test.tsx[2m > [22mroute guards for signed-in users[2m > [22mkeeps a signed-in user off the login page and sends them to /events[32m 98[2mms[22m[39m
+ [32m✓[39m src/app/routes.test.tsx[2m > [22mroute guards for signed-in users[2m > [22mreturns a signed-in user to the page named in a safe redirect[32m 49[2mms[22m[39m
+ [32m✓[39m src/app/admin-page.test.tsx[2m > [22madmin: loading the events table[2m > [22mshows the code, name, venue, category, local date and time, status, price and seats of each event[32m 265[2mms[22m[39m
+ [32m✓[39m src/app/routes.test.tsx[2m > [22mroute guards for signed-in users[2m > [22mignores the unsafe redirect //evil.com[32m 81[2mms[22m[39m
+ [32m✓[39m src/app/routes.test.tsx[2m > [22mroute guards for signed-in users[2m > [22mignores the unsafe redirect https://evil.com[32m 61[2mms[22m[39m
+ [32m✓[39m src/app/my-bookings-page.test.tsx[2m > [22mmy bookings: loading the list[2m > [22mshows the error with a Retry button and recovers when the retry works[32m 268[2mms[22m[39m
+ [32m✓[39m src/app/my-bookings-page.test.tsx[2m > [22mmy bookings: loading the list[2m > [22mshows the network message when the server cannot be reached[32m 89[2mms[22m[39m
+ [32m✓[39m src/app/events-page.test.tsx[2m > [22mevents screen[2m > [22mshows the result count once, without inactive filter buttons[32m 233[2mms[22m[39m
+ [32m✓[39m src/app/booking-drawer.test.tsx[2m > [22mbooking drawer: opening and quantity[2m > [22mopens for the chosen event with one ticket selected and the PRD cancellation wording[33m 1117[2mms[22m[39m
+ [32m✓[39m src/app/routes.test.tsx[2m > [22mroute guards for signed-in users[2m > [22mignores the unsafe redirect /\evil.com[32m 46[2mms[22m[39m
+ [32m✓[39m src/app/routes.test.tsx[2m > [22mroute guards for signed-in users[2m > [22mkeeps ordinary users out of /admin with a message on the events page[32m 71[2mms[22m[39m
+ [32m✓[39m src/app/admin-page.test.tsx[2m > [22madmin: loading the events table[2m > [22mshows Free for a zero price and Sold out when no seats are left[32m 279[2mms[22m[39m
+ [32m✓[39m src/app/my-bookings-page.test.tsx[2m > [22mmy bookings: what a row shows[2m > [22mshows the event, local date and time, venue, reference, tickets, total and status of an upcoming booking[32m 130[2mms[22m[39m
+ [32m✓[39m src/app/routes.test.tsx[2m > [22mroute guards for signed-in users[2m > [22mlets an admin into /admin[32m 46[2mms[22m[39m
+ [32m✓[39m src/app/admin-page.test.tsx[2m > [22madmin: loading the events table[2m > [22mkeeps the order the server sent[32m 116[2mms[22m[39m
+ [32m✓[39m src/app/auth-pages.test.tsx[2m > [22mlogin and registration[2m > [22mshows validation errors beside the fields returned by the server[33m 793[2mms[22m[39m
+ [32m✓[39m src/app/my-bookings-page.test.tsx[2m > [22mmy bookings: what a row shows[2m > [22muses the singular for one ticket[32m 112[2mms[22m[39m
+ [32m✓[39m src/app/my-bookings-page.test.tsx[2m > [22mmy bookings: what a row shows[2m > [22mputs a booking for an event that has started under Past as Completed, with no Cancel button[32m 86[2mms[22m[39m
+ [32m✓[39m src/app/events-page.test.tsx[2m > [22mevents screen[2m > [22muses clear, non-redundant labels for upcoming events[32m 300[2mms[22m[39m
+ [32m✓[39m src/app/admin-page.test.tsx[2m > [22madmin: loading the events table[2m > [22mmarks an event that has started and blocks Edit and Add seats, but still allows Delete[32m 156[2mms[22m[39m
+ [32m✓[39m src/app/admin-page.test.tsx[2m > [22madmin: loading the events table[2m > [22mshows an empty state, and New event still works[32m 86[2mms[22m[39m
+[90mstderr[2m | src/app/routes.test.tsx[2m > [22m[2mapp shell[2m > [22m[2mlogs out, clears the session and lands on /login
+[22m[39m[MSW] Error: intercepted a request without a matching request handler:
+
+  • GET http://localhost/api/events
+
+If you still wish to intercept this unhandled request, please create a request handler for it.
+Read more: https://mswjs.io/docs/http/intercepting-requests
+
+ [32m✓[39m src/app/routes.test.tsx[2m > [22mapp shell[2m > [22mshows the Admin link to admins only[32m 136[2mms[22m[39m
+ [32m✓[39m src/app/routes.test.tsx[2m > [22mapp shell[2m > [22mshows who is signed in[32m 42[2mms[22m[39m
+ [32m✓[39m src/app/my-bookings-page.test.tsx[2m > [22mmy bookings: what a row shows[2m > [22mputs a cancelled booking under Past as Cancelled even when its event is still ahead[32m 92[2mms[22m[39m
+ [32m✓[39m src/app/events-page.test.tsx[2m > [22mevents screen[2m > [22mshows an error state and retries the failed request[32m 251[2mms[22m[39m
+ [32m✓[39m src/app/booking-drawer.test.tsx[2m > [22mbooking drawer: opening and quantity[2m > [22mkeeps the live total in step with the quantity and uses plural-aware wording[33m 529[2mms[22m[39m
+ [32m✓[39m src/app/my-bookings-page.test.tsx[2m > [22mmy bookings: what a row shows[2m > [22mtreats an event starting exactly now as started[32m 93[2mms[22m[39m
+ [32m✓[39m src/app/my-bookings-page.test.tsx[2m > [22mmy bookings: what a row shows[2m > [22msays there is nothing upcoming when every booking is past or cancelled[32m 66[2mms[22m[39m
+ [32m✓[39m src/app/admin-page.test.tsx[2m > [22madmin: loading the events table[2m > [22mshows the error with a Retry button and recovers when the retry works[32m 187[2mms[22m[39m
+ [32m✓[39m src/app/admin-page.test.tsx[2m > [22madmin: loading the events table[2m > [22mshows the network message when the server cannot be reached[32m 79[2mms[22m[39m
+ [32m✓[39m src/app/routes.test.tsx[2m > [22mapp shell[2m > [22mlogs out, clears the session and lands on /login[32m 259[2mms[22m[39m
+ [32m✓[39m src/app/events-page.test.tsx[2m > [22mevents screen[2m > [22mdistinguishes an empty programme from an empty filtered result[32m 99[2mms[22m[39m
+ [32m✓[39m src/app/routes.test.tsx[2m > [22ma rejected token[2m > [22mclears the session and sends the user back to /login[32m 228[2mms[22m[39m
+ [32m✓[39m src/app/my-bookings-page.test.tsx[2m > [22mmy bookings: what a row shows[2m > [22mlists upcoming bookings soonest first and past bookings most recent first[32m 108[2mms[22m[39m
+ [32m✓[39m src/app/admin-page.test.tsx[2m > [22madmin: loading the events table[2m > [22mshows the server message when the server says this account is not an admin[32m 67[2mms[22m[39m
+ [32m✓[39m src/app/my-bookings-page.test.tsx[2m > [22mmy bookings: what a row shows[2m > [22mcopies the booking reference of an upcoming booking[32m 109[2mms[22m[39m
+ [32m✓[39m src/app/admin-page.test.tsx[2m > [22madmin: loading the events table[2m > [22msends the person to /login, remembering /admin, when the server rejects the token[32m 95[2mms[22m[39m
+ [32m✓[39m src/app/booking-drawer.test.tsx[2m > [22mbooking drawer: opening and quantity[2m > [22mdisables the stepper buttons at 1 and at the seats left[33m 404[2mms[22m[39m
+ [32m✓[39m src/app/my-bookings-page.test.tsx[2m > [22mmy bookings: the cancel-until line[2m > [22mappears only on bookings that can still be cancelled[32m 123[2mms[22m[39m
+ [32m✓[39m src/app/admin-page.test.tsx[2m > [22madmin: creating an event[2m > [22mopens an empty form with every field, Seats included[32m 189[2mms[22m[39m
+ [32m✓[39m src/app/auth-pages.test.tsx[2m > [22mlogin and registration[2m > [22mlocks both fields and submit while a request is pending[33m 819[2mms[22m[39m
+ [32m✓[39m src/app/my-bookings-page.test.tsx[2m > [22mmy bookings: cancelling[2m > [22masks first, with the ticket count and event name, and makes no mention of refunds[32m 151[2mms[22m[39m
+ [32m✓[39m src/app/booking-drawer.test.tsx[2m > [22mbooking drawer: opening and quantity[2m > [22mshows singular wording and no room to change the quantity when one seat is left[32m 213[2mms[22m[39m
+ [32m✓[39m src/app/my-bookings-page.test.tsx[2m > [22mmy bookings: cancelling[2m > [22muses the singular in the question for one ticket[32m 140[2mms[22m[39m
+ [32m✓[39m src/app/events-page.test.tsx[2m > [22mevents screen[2m > [22mdebounces search, keeps filters in the URL, and renders a no-match state[33m 664[2mms[22m[39m
+ [32m✓[39m src/app/my-bookings-page.test.tsx[2m > [22mmy bookings: cancelling[2m > [22mkeeps the booking and sends nothing when the person chooses Keep booking[32m 182[2mms[22m[39m
+ [32m✓[39m src/app/my-bookings-page.test.tsx[2m > [22mmy bookings: cancelling[2m > [22mcancels, moves the booking to Past as Cancelled, and announces the seats returned[32m 191[2mms[22m[39m
+ [32m✓[39m src/app/booking-drawer.test.tsx[2m > [22mbooking drawer: opening and quantity[2m > [22mcorrects typed quantities to a whole number from 1 to the seats left[33m 527[2mms[22m[39m
+ [32m✓[39m src/app/events-page.test.tsx[2m > [22mevents screen[2m > [22mdoes not request an invalid date or price range, and offers clearable real filter inputs and date shortcuts[33m 487[2mms[22m[39m
+ [32m✓[39m src/app/my-bookings-page.test.tsx[2m > [22mmy bookings: cancelling[2m > [22muses the singular when one seat is returned[32m 195[2mms[22m[39m
+ [32m✓[39m src/app/booking-drawer.test.tsx[2m > [22mbooking drawer: what the person sees before booking[2m > [22mdescribes the event, shows its code and who the booking is for[32m 163[2mms[22m[39m
+ [32m✓[39m src/app/auth-pages.test.tsx[2m > [22mlogin and registration[2m > [22mcreates the account without signing in, then asks the person to sign in[33m 992[2mms[22m[39m
+ [32m✓[39m src/app/my-bookings-page.test.tsx[2m > [22mmy bookings: cancelling[2m > [22msends one request on a double click and ignores Escape while it is pending[32m 254[2mms[22m[39m
+ [32m✓[39m src/app/booking-drawer.test.tsx[2m > [22mbooking drawer: success[2m > [22msends the ticket count as an integer and shows the server total, not the client calculation[33m 385[2mms[22m[39m
+ [32m✓[39m src/app/admin-page.test.tsx[2m > [22madmin: creating an event[2m > [22mposts the trimmed values, the start time in UTC and a two-place price, then refreshes the table and says so[33m 1252[2mms[22m[39m
+ [32m✓[39m src/app/my-bookings-page.test.tsx[2m > [22mmy bookings: cancelling[2m > [22mclears the cancelled message when the person starts another cancellation[32m 272[2mms[22m[39m
+ [32m✓[39m src/app/my-bookings-page.test.tsx[2m > [22mmy bookings: cancelling[2m > [22mshows the server message for ALREADY_CANCELLED, closes the dialog and refreshes the list[32m 214[2mms[22m[39m
+ [32m✓[39m src/app/booking-drawer.test.tsx[2m > [22mbooking drawer: success[2m > [22mcopies the booking reference[33m 336[2mms[22m[39m
+ [32m✓[39m src/app/auth-pages.test.tsx[2m > [22mlogin and registration[2m > [22mchecks the registration form before sending anything[33m 592[2mms[22m[39m
+ [32m✓[39m src/app/my-bookings-page.test.tsx[2m > [22mmy bookings: cancelling[2m > [22mshows the server message for EVENT_STARTED, closes the dialog and refreshes the list[32m 237[2mms[22m[39m
+ [32m✓[39m src/app/my-bookings-page.test.tsx[2m > [22mmy bookings: cancelling[2m > [22mshows the server message for NOT_FOUND, closes the dialog and refreshes the list[32m 221[2mms[22m[39m
+ [32m✓[39m src/app/booking-drawer.test.tsx[2m > [22mbooking drawer: success[2m > [22mrefreshes the list in place while the drawer is open, hands focus back to the Book button, and reopens on a fresh form[33m 495[2mms[22m[39m
+ [32m✓[39m src/app/admin-page.test.tsx[2m > [22madmin: creating an event[2m > [22maccepts free events and zero seats[33m 942[2mms[22m[39m
+ [32m✓[39m src/app/my-bookings-page.test.tsx[2m > [22mmy bookings: cancelling[2m > [22mkeeps the dialog open on a network failure and lets the person try again[32m 266[2mms[22m[39m
+ [32m✓[39m src/app/my-bookings-page.test.tsx[2m > [22mmy bookings: time passing[2m > [22mturns an upcoming booking into a completed one without a refresh once its event starts[32m 74[2mms[22m[39m
+ [32m✓[39m src/app/booking-drawer.test.tsx[2m > [22mbooking drawer: success[2m > [22mcloses on Escape without booking anything[33m 362[2mms[22m[39m
+ [32m✓[39m src/app/admin-page.test.tsx[2m > [22madmin: creating an event[2m > [22mshows what is missing under each field, sends nothing, and moves focus to the first problem[32m 202[2mms[22m[39m
+ [32m✓[39m src/app/auth-pages.test.tsx[2m > [22mlogin and registration[2m > [22mshows the duplicate-email message under the email field[33m 1023[2mms[22m[39m
+ [32m✓[39m src/app/booking-drawer.test.tsx[2m > [22mbooking drawer: one request at a time[2m > [22msends a single request on a double click and locks the drawer until it finishes[32m 293[2mms[22m[39m
+ [32m✓[39m src/app/booking-drawer.test.tsx[2m > [22mbooking drawer: failures the server decides[2m > [22mkeeps the server message for not enough seats, lowers the quantity to what is left, and refetches[33m 353[2mms[22m[39m
+ [32m✓[39m src/app/auth-pages.test.tsx[2m > [22mlogin and registration[2m > [22mshows the wrong-password message without leaving the login screen[33m 564[2mms[22m[39m
+ [32m✓[39m src/app/booking-drawer.test.tsx[2m > [22mbooking drawer: failures the server decides[2m > [22mshows a sold-out result and offers no booking when no seats are left[32m 215[2mms[22m[39m
+ [32m✓[39m src/app/admin-page.test.tsx[2m > [22madmin: creating an event[2m > [22mrejects Event code = "ab" under that field only, and sends nothing[33m 853[2mms[22m[39m
+ [32m✓[39m src/app/booking-drawer.test.tsx[2m > [22mbooking drawer: failures the server decides[2m > [22mshows the server message for EVENT_STARTED, stops further booking, and refetches[33m 309[2mms[22m[39m
+ [32m✓[39m src/app/booking-drawer.test.tsx[2m > [22mbooking drawer: failures the server decides[2m > [22mshows the server message for NOT_FOUND, stops further booking, and refetches[33m 328[2mms[22m[39m
+ [32m✓[39m src/lib/api.test.ts[2m > [22mapi client requests[2m > [22mattaches the bearer token when there is one[32m 125[2mms[22m[39m
+ [32m✓[39m src/lib/api.test.ts[2m > [22mapi client requests[2m > [22msends no authorization header when signed out[32m 20[2mms[22m[39m
+ [32m✓[39m src/lib/api.test.ts[2m > [22mapi client requests[2m > [22msends a JSON body and returns the parsed JSON reply[32m 33[2mms[22m[39m
+ [32m✓[39m src/lib/api.test.ts[2m > [22mapi client requests[2m > [22mputs query values in the URL and skips empty ones[32m 15[2mms[22m[39m
+ [32m✓[39m src/lib/api.test.ts[2m > [22mapi client requests[2m > [22mreturns nothing for a 204 reply[32m 14[2mms[22m[39m
+ [32m✓[39m src/lib/api.test.ts[2m > [22mapi client requests[2m > [22msupports PUT with a body[32m 16[2mms[22m[39m
+ [32m✓[39m src/lib/api.test.ts[2m > [22mapi client errors[2m > [22mparses the standard error body[32m 33[2mms[22m[39m
+ [32m✓[39m src/lib/api.test.ts[2m > [22mapi client errors[2m > [22mkeeps the seats left from a not-enough-seats error[32m 16[2mms[22m[39m
+ [32m✓[39m src/lib/api.test.ts[2m > [22mapi client errors[2m > [22mfalls back to a generic error when the body is not the standard shape[32m 12[2mms[22m[39m
+ [32m✓[39m src/lib/api.test.ts[2m > [22mapi client errors[2m > [22mfalls back to a generic error when the body is not JSON, such as a proxy error page[32m 16[2mms[22m[39m
+ [32m✓[39m src/lib/api.test.ts[2m > [22mapi client errors[2m > [22mreports a network failure as NETWORK with status 0[32m 13[2mms[22m[39m
+ [32m✓[39m src/lib/api.test.ts[2m > [22mapi client errors[2m > [22mgives up after 15 seconds and reports TIMEOUT[32m 17[2mms[22m[39m
+ [32m✓[39m src/lib/api.test.ts[2m > [22mapi client sessions[2m > [22mtells the app once when the token is rejected, and still fails the request[32m 12[2mms[22m[39m
+ [32m✓[39m src/lib/api.test.ts[2m > [22mapi client sessions[2m > [22mdoes not treat wrong login details as an expired session[32m 10[2mms[22m[39m
+ [32m✓[39m src/lib/api.test.ts[2m > [22mapi client sessions[2m > [22mdoes not fire for a 401 when no token was sent[32m 8[2mms[22m[39m
+ [32m✓[39m src/lib/api.test.ts[2m > [22mapi client sessions[2m > [22mdoes not fire for a 403[32m 14[2mms[22m[39m
+ [32m✓[39m src/app/booking-drawer.test.tsx[2m > [22mbooking drawer: network failure[2m > [22msays the booking could not be confirmed, keeps the quantity, and allows another attempt[33m 337[2mms[22m[39m
+ [32m✓[39m src/app/auth-pages.test.tsx[2m > [22mlogin and registration[2m > [22mkeeps the typed registration details after a network failure[33m 1087[2mms[22m[39m
+ [32m✓[39m src/app/admin-page.test.tsx[2m > [22madmin: creating an event[2m > [22mrejects Event code = "has space" under that field only, and sends nothing[33m 1000[2mms[22m[39m
+ [32m✓[39m src/app/admin-page.test.tsx[2m > [22madmin: creating an event[2m > [22mrejects Event code = "AAAAAAAAAAAAAAAAAAAAA" under that field only, and sends nothing[33m 1114[2mms[22m[39m
+ [32m✓[39m src/lib/format.test.ts[2m > [22mtoMinorUnits[2m > [22mreads 34.00 as 3400 minor units[32m 6[2mms[22m[39m
+ [32m✓[39m src/lib/format.test.ts[2m > [22mtoMinorUnits[2m > [22mreads 34.1 as 3410 minor units[32m 1[2mms[22m[39m
+ [32m✓[39m src/lib/format.test.ts[2m > [22mtoMinorUnits[2m > [22mreads 34 as 3400 minor units[32m 1[2mms[22m[39m
+ [32m✓[39m src/lib/format.test.ts[2m > [22mtoMinorUnits[2m > [22mreads 0 as 0 minor units[32m 1[2mms[22m[39m
+ [32m✓[39m src/lib/format.test.ts[2m > [22mtoMinorUnits[2m > [22mreads 0.05 as 5 minor units[32m 1[2mms[22m[39m
+ [32m✓[39m src/lib/format.test.ts[2m > [22mtoMinorUnits[2m > [22mreads 9999999.99 as 999999999 minor units[32m 1[2mms[22m[39m
+ [32m✓[39m src/lib/format.test.ts[2m > [22mtoMinorUnits[2m > [22mrejects ""[32m 1[2mms[22m[39m
+ [32m✓[39m src/lib/format.test.ts[2m > [22mtoMinorUnits[2m > [22mrejects " "[32m 1[2mms[22m[39m
+ [32m✓[39m src/lib/format.test.ts[2m > [22mtoMinorUnits[2m > [22mrejects "abc"[32m 1[2mms[22m[39m
+ [32m✓[39m src/lib/format.test.ts[2m > [22mtoMinorUnits[2m > [22mrejects "-1"[32m 1[2mms[22m[39m
+ [32m✓[39m src/lib/format.test.ts[2m > [22mtoMinorUnits[2m > [22mrejects "1.234"[32m 0[2mms[22m[39m
+ [32m✓[39m src/lib/format.test.ts[2m > [22mtoMinorUnits[2m > [22mrejects "12345678"[32m 0[2mms[22m[39m
+ [32m✓[39m src/lib/format.test.ts[2m > [22mtoMinorUnits[2m > [22mrejects "1e3"[32m 0[2mms[22m[39m
+ [32m✓[39m src/lib/format.test.ts[2m > [22mtoMinorUnits[2m > [22mrejects ".5"[32m 0[2mms[22m[39m
+ [32m✓[39m src/lib/format.test.ts[2m > [22mtoMinorUnits[2m > [22mrejects "5."[32m 0[2mms[22m[39m
+ [32m✓[39m src/lib/format.test.ts[2m > [22mtoMinorUnits[2m > [22mrejects "1,000"[32m 0[2mms[22m[39m
+ [32m✓[39m src/lib/format.test.ts[2m > [22mminorToString[2m > [22mwrites 3410 as 34.10[32m 1[2mms[22m[39m
+ [32m✓[39m src/lib/format.test.ts[2m > [22mminorToString[2m > [22mwrites 5 as 0.05[32m 0[2mms[22m[39m
+ [32m✓[39m src/lib/format.test.ts[2m > [22mminorToString[2m > [22mwrites 0 as 0.00[32m 0[2mms[22m[39m
+ [32m✓[39m src/lib/format.test.ts[2m > [22mminorToString[2m > [22mwrites 999999999 as 9999999.99[32m 0[2mms[22m[39m
+ [32m✓[39m src/lib/format.test.ts[2m > [22mtotalPrice[2m > [22mmultiplies in whole minor units so 0.10 x 3 is exactly 0.30[32m 1[2mms[22m[39m
+ [32m✓[39m src/lib/format.test.ts[2m > [22mtotalPrice[2m > [22mgives a two-place string for a normal booking[32m 1[2mms[22m[39m
+ [32m✓[39m src/lib/format.test.ts[2m > [22mtotalPrice[2m > [22mrefuses a price that is not money[32m 3[2mms[22m[39m
+ [32m✓[39m src/lib/format.test.ts[2m > [22mformatMoney[2m > [22muses the given currency with two places[32m 72[2mms[22m[39m
+ [32m✓[39m src/lib/format.test.ts[2m > [22mformatMoney[2m > [22mshows a zero price as Free[32m 1[2mms[22m[39m
+ [32m✓[39m src/lib/format.test.ts[2m > [22mformatMoney[2m > [22mgroups thousands without losing the pence[32m 1[2mms[22m[39m
+ [32m✓[39m src/lib/format.test.ts[2m > [22mdate and time formatting[2m > [22mshows time on a 24-hour clock in the chosen timezone[32m 19[2mms[22m[39m
+ [32m✓[39m src/lib/format.test.ts[2m > [22mdate and time formatting[2m > [22mwrites midnight as 00:00, never 24:00[32m 1[2mms[22m[39m
+ [32m✓[39m src/lib/format.test.ts[2m > [22mdate and time formatting[2m > [22mlabels the timezone as GMT with a two-digit offset[32m 4[2mms[22m[39m
+ [32m✓[39m src/lib/format.test.ts[2m > [22mdate and time formatting[2m > [22mfollows daylight saving for the date being shown[32m 2[2mms[22m[39m
+ [32m✓[39m src/lib/format.test.ts[2m > [22mdate and time formatting[2m > [22mformats a full date and time with weekday, 24-hour time and timezone[32m 2[2mms[22m[39m
+ [32m✓[39m src/lib/format.test.ts[2m > [22mdate and time formatting[2m > [22mmoves to the next day when the local time crosses midnight[32m 2[2mms[22m[39m
+ [32m✓[39m src/lib/format.test.ts[2m > [22mdate and time formatting[2m > [22mformats a day heading for grouping events by local day[32m 1[2mms[22m[39m
+ [32m✓[39m src/lib/format.test.ts[2m > [22mdate and time formatting[2m > [22mdefaults to the browser timezone when none is given[32m 1[2mms[22m[39m
+ [32m✓[39m src/app/admin-page.test.tsx[2m > [22madmin: creating an event[2m > [22mrejects Event code = "ÄÖÜ-1" under that field only, and sends nothing[33m 948[2mms[22m[39m
+ [32m✓[39m src/lib/auth-storage.test.ts[2m > [22mauthFromLogin[2m > [22mbuilds the stored object from the login response[32m 7[2mms[22m[39m
+ [32m✓[39m src/lib/auth-storage.test.ts[2m > [22mauth storage[2m > [22mreturns nothing when no one is signed in[32m 2[2mms[22m[39m
+ [32m✓[39m src/lib/auth-storage.test.ts[2m > [22mauth storage[2m > [22mkeeps one object under one key and reads it back[32m 3[2mms[22m[39m
+ [32m✓[39m src/lib/auth-storage.test.ts[2m > [22mauth storage[2m > [22mkeeps a session that is still one millisecond from expiry[32m 1[2mms[22m[39m
+ [32m✓[39m src/lib/auth-storage.test.ts[2m > [22mauth storage[2m > [22mdrops a session that expires exactly now and removes it from storage[32m 1[2mms[22m[39m
+ [32m✓[39m src/lib/auth-storage.test.ts[2m > [22mauth storage[2m > [22mdrops an expired session and removes it from storage[32m 1[2mms[22m[39m
+ [32m✓[39m src/lib/auth-storage.test.ts[2m > [22mauth storage[2m > [22mdrops stored text that is not JSON[32m 1[2mms[22m[39m
+ [32m✓[39m src/lib/auth-storage.test.ts[2m > [22mauth storage[2m > [22mdrops stored data with a missing token[32m 1[2mms[22m[39m
+ [32m✓[39m src/lib/auth-storage.test.ts[2m > [22mauth storage[2m > [22mdrops stored data with an unknown role[32m 1[2mms[22m[39m
+ [32m✓[39m src/lib/auth-storage.test.ts[2m > [22mauth storage[2m > [22mdrops stored data with an expiry that is not a number[32m 1[2mms[22m[39m
+ [32m✓[39m src/lib/auth-storage.test.ts[2m > [22mauth storage[2m > [22mdrops stored data with no user[32m 1[2mms[22m[39m
+ [32m✓[39m src/lib/auth-storage.test.ts[2m > [22mauth storage[2m > [22mclears the session on sign out[32m 1[2mms[22m[39m
+ [32m✓[39m src/lib/auth-storage.test.ts[2m > [22mauth storage[2m > [22mdoes not crash when storage cannot be read[32m 4[2mms[22m[39m
+ [32m✓[39m src/lib/auth-storage.test.ts[2m > [22mauth storage[2m > [22mdoes not crash when storage cannot be written[32m 3[2mms[22m[39m
+ [32m✓[39m src/lib/filters.test.ts[2m > [22mfiltersToQuery[2m > [22msends nothing when no filter is set[32m 7[2mms[22m[39m
+ [32m✓[39m src/lib/filters.test.ts[2m > [22mfiltersToQuery[2m > [22mtrims the search text and sends it as q[32m 1[2mms[22m[39m
+ [32m✓[39m src/lib/filters.test.ts[2m > [22mfiltersToQuery[2m > [22mleaves out search text that is only spaces[32m 1[2mms[22m[39m
+ [32m✓[39m src/lib/filters.test.ts[2m > [22mfiltersToQuery[2m > [22msends a known category and leaves out an unknown one[32m 1[2mms[22m[39m
+ [32m✓[39m src/lib/filters.test.ts[2m > [22mfiltersToQuery[2m > [22msends the from date in the API calendar-date format[32m 1[2mms[22m[39m
+ [32m✓[39m src/lib/filters.test.ts[2m > [22mfiltersToQuery[2m > [22msends the to date in the API calendar-date format[32m 1[2mms[22m[39m
+ [32m✓[39m src/lib/filters.test.ts[2m > [22mfiltersToQuery[2m > [22mleaves out dates that are not real calendar days[32m 1[2mms[22m[39m
+ [32m✓[39m src/lib/filters.test.ts[2m > [22mfiltersToQuery[2m > [22mwrites prices with two places[32m 1[2mms[22m[39m
+ [32m✓[39m src/lib/filters.test.ts[2m > [22mfiltersToQuery[2m > [22mkeeps a price of zero[32m 1[2mms[22m[39m
+ [32m✓[39m src/lib/filters.test.ts[2m > [22mfiltersToQuery[2m > [22mleaves out prices that are not money[32m 1[2mms[22m[39m
+ [32m✓[39m src/lib/filters.test.ts[2m > [22mfiltersToQuery[2m > [22mcombines every filter[32m 1[2mms[22m[39m
+ [32m✓[39m src/app/admin-page.test.tsx[2m > [22madmin: creating an event[2m > [22mrejects Name = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" under that field only, and sends nothing[33m 2266[2mms[22m[39m
+ [32m✓[39m src/lib/redirect.test.ts[2m > [22msafeRedirectPath[2m > [22mallows the internal path /events[32m 4[2mms[22m[39m
+ [32m✓[39m src/lib/redirect.test.ts[2m > [22msafeRedirectPath[2m > [22mallows the internal path /my-bookings[32m 1[2mms[22m[39m
+ [32m✓[39m src/lib/redirect.test.ts[2m > [22msafeRedirectPath[2m > [22mallows the internal path /my-bookings?tab=past[32m 1[2mms[22m[39m
+ [32m✓[39m src/lib/redirect.test.ts[2m > [22msafeRedirectPath[2m > [22mallows the internal path /events?q=a#top[32m 1[2mms[22m[39m
+ [32m✓[39m src/lib/redirect.test.ts[2m > [22msafeRedirectPath[2m > [22mallows the internal path /admin[32m 1[2mms[22m[39m
+ [32m✓[39m src/lib/redirect.test.ts[2m > [22msafeRedirectPath[2m > [22mrejects a protocol-relative URL[32m 1[2mms[22m[39m
+ [32m✓[39m src/lib/redirect.test.ts[2m > [22msafeRedirectPath[2m > [22mrejects an absolute URL[32m 0[2mms[22m[39m
+ [32m✓[39m src/lib/redirect.test.ts[2m > [22msafeRedirectPath[2m > [22mrejects a javascript URL[32m 0[2mms[22m[39m
+ [32m✓[39m src/lib/redirect.test.ts[2m > [22msafeRedirectPath[2m > [22mrejects a data URL[32m 1[2mms[22m[39m
+ [32m✓[39m src/lib/redirect.test.ts[2m > [22msafeRedirectPath[2m > [22mrejects a backslash trick[32m 1[2mms[22m[39m
+ [32m✓[39m src/lib/redirect.test.ts[2m > [22msafeRedirectPath[2m > [22mrejects a backslash pair[32m 0[2mms[22m[39m
+ [32m✓[39m src/lib/redirect.test.ts[2m > [22msafeRedirectPath[2m > [22mrejects a tab hidden in the slashes[32m 0[2mms[22m[39m
+ [32m✓[39m src/lib/redirect.test.ts[2m > [22msafeRedirectPath[2m > [22mrejects a newline[32m 0[2mms[22m[39m
+ [32m✓[39m src/lib/redirect.test.ts[2m > [22msafeRedirectPath[2m > [22mrejects a path without a leading slash[32m 0[2mms[22m[39m
+ [32m✓[39m src/lib/redirect.test.ts[2m > [22msafeRedirectPath[2m > [22mrejects an empty string[32m 0[2mms[22m[39m
+ [32m✓[39m src/lib/redirect.test.ts[2m > [22msafeRedirectPath[2m > [22mrejects only spaces[32m 0[2mms[22m[39m
+ [32m✓[39m src/lib/redirect.test.ts[2m > [22msafeRedirectPath[2m > [22mfalls back when there is no value[32m 0[2mms[22m[39m
+ [32m✓[39m src/lib/redirect.test.ts[2m > [22msafeRedirectPath[2m > [22muses the fallback it is given[32m 0[2mms[22m[39m
+ [32m✓[39m src/lib/events.test.ts[2m > [22mhasStarted[2m > [22mcounts the exact start moment as started[32m 4[2mms[22m[39m
+ [32m✓[39m src/lib/events.test.ts[2m > [22mhasStarted[2m > [22mis not started one second before the start[32m 1[2mms[22m[39m
+ [32m✓[39m src/lib/events.test.ts[2m > [22mhasStarted[2m > [22mis started one second after the start[32m 1[2mms[22m[39m
+ [32m✓[39m src/lib/events.test.ts[2m > [22mhasStarted[2m > [22mcompares instants, so a start time with an offset is read correctly[32m 1[2mms[22m[39m
+ [32m✓[39m src/lib/events.test.ts[2m > [22mhasStarted[2m > [22mtreats an unreadable start time as started so it can never be booked[32m 1[2mms[22m[39m
+ [32m✓[39m src/lib/events.test.ts[2m > [22mhasStarted[2m > [22mreads "now" from the injected clock[32m 1[2mms[22m[39m
+ [32m✓[39m src/lib/events.test.ts[2m > [22misUpcoming[2m > [22mis the opposite of started[32m 1[2mms[22m[39m
+ [32m✓[39m src/lib/reference.test.ts[2m > [22mformatReference[2m > [22mpads the booking id to six digits after BK-[32m 5[2mms[22m[39m
+ [32m✓[39m src/lib/reference.test.ts[2m > [22mformatReference[2m > [22mnever cuts an id that is longer than six digits[32m 1[2mms[22m[39m
+ [32m✓[39m src/app/admin-page.test.tsx[2m > [22madmin: creating an event[2m > [22mrejects Venue = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" under that field only, and sends nothing[33m 2196[2mms[22m[39m
+ [32m✓[39m src/app/admin-page.test.tsx[2m > [22madmin: creating an event[2m > [22mrejects Name = "   " under that field only, and sends nothing[33m 897[2mms[22m[39m
+ [32m✓[39m src/app/admin-page.test.tsx[2m > [22madmin: creating an event[2m > [22mrejects Price (INR) = "34.123" under that field only, and sends nothing[33m 990[2mms[22m[39m
+ [32m✓[39m src/app/admin-page.test.tsx[2m > [22madmin: creating an event[2m > [22mrejects Price (INR) = "-5" under that field only, and sends nothing[33m 957[2mms[22m[39m
+ [32m✓[39m src/app/admin-page.test.tsx[2m > [22madmin: creating an event[2m > [22mrejects Price (INR) = "1e3" under that field only, and sends nothing[33m 964[2mms[22m[39m
+ [32m✓[39m src/app/admin-page.test.tsx[2m > [22madmin: creating an event[2m > [22mrejects Price (INR) = "12345678" under that field only, and sends nothing[33m 1064[2mms[22m[39m
+ [32m✓[39m src/app/admin-page.test.tsx[2m > [22madmin: creating an event[2m > [22mrejects Seats = "1.5" under that field only, and sends nothing[33m 1008[2mms[22m[39m
+ [32m✓[39m src/app/admin-page.test.tsx[2m > [22madmin: creating an event[2m > [22mrejects Seats = "-1" under that field only, and sends nothing[33m 1014[2mms[22m[39m
+ [32m✓[39m src/app/admin-page.test.tsx[2m > [22madmin: creating an event[2m > [22mrejects Seats = "100001" under that field only, and sends nothing[33m 1044[2mms[22m[39m
+ [32m✓[39m src/app/admin-page.test.tsx[2m > [22madmin: creating an event[2m > [22mrejects Seats = "many" under that field only, and sends nothing[33m 1013[2mms[22m[39m
+ [32m✓[39m src/app/admin-page.test.tsx[2m > [22madmin: creating an event[2m > [22maccepts a start time one minute after now and rejects one equal to now or earlier, as a started event is never bookable[33m 1077[2mms[22m[39m
+ [32m✓[39m src/app/admin-page.test.tsx[2m > [22madmin: creating an event[2m > [22mclears a field error as soon as that field is edited[32m 209[2mms[22m[39m
+ [32m✓[39m src/app/admin-page.test.tsx[2m > [22madmin: creating an event[2m > [22mshows a taken code under the code field, keeps everything typed, and lets the person fix it and resubmit[33m 1256[2mms[22m[39m
+ [32m✓[39m src/app/admin-page.test.tsx[2m > [22madmin: creating an event[2m > [22mputs each server validation message under the field it names and shows the rest in a banner[33m 1085[2mms[22m[39m
+ [32m✓[39m src/app/admin-page.test.tsx[2m > [22madmin: creating an event[2m > [22mlocks the form while the request is pending, sends one request on a double click and ignores Escape[33m 997[2mms[22m[39m
+ [32m✓[39m src/app/admin-page.test.tsx[2m > [22madmin: creating an event[2m > [22mkeeps everything typed when the network fails, shows the message, and works on the next try[33m 1043[2mms[22m[39m
+ [32m✓[39m src/app/admin-page.test.tsx[2m > [22madmin: creating an event[2m > [22mshows the 403 FORBIDDEN message in the form and keeps what was typed[33m 731[2mms[22m[39m
+ [32m✓[39m src/app/admin-page.test.tsx[2m > [22madmin: creating an event[2m > [22mshows the 500 INTERNAL message in the form and keeps what was typed[33m 1109[2mms[22m[39m
+ [32m✓[39m src/app/admin-page.test.tsx[2m > [22madmin: creating an event[2m > [22mshows the 503 SERVICE_UNAVAILABLE message in the form and keeps what was typed[33m 819[2mms[22m[39m
+ [32m✓[39m src/app/admin-page.test.tsx[2m > [22madmin: creating an event[2m > [22mshows the 418 SOMETHING_NEW message in the form and keeps what was typed[33m 993[2mms[22m[39m
+ [32m✓[39m src/app/admin-page.test.tsx[2m > [22madmin: creating an event[2m > [22mshows the generic message when the server answers with something that is not JSON[33m 987[2mms[22m[39m
+ [32m✓[39m src/app/admin-page.test.tsx[2m > [22madmin: creating an event[2m > [22msends the person to /login when the session ends during a save[33m 1050[2mms[22m[39m
+ [32m✓[39m src/app/admin-page.test.tsx[2m > [22madmin: creating an event[2m > [22mcloses with Cancel without sending anything and gives focus back to New event[33m 349[2mms[22m[39m
+ [32m✓[39m src/app/admin-page.test.tsx[2m > [22madmin: creating an event[2m > [22mopens a fresh empty form after a cancelled one[33m 435[2mms[22m[39m
+ [32m✓[39m src/app/admin-page.test.tsx[2m > [22madmin: editing an event[2m > [22mopens with the current values, in local time, and without a Seats field[32m 152[2mms[22m[39m
+ [32m✓[39m src/app/admin-page.test.tsx[2m > [22madmin: editing an event[2m > [22mputs the full set of fields, without seats, to PUT /events/{id}, then refreshes the table[33m 443[2mms[22m[39m
+ [32m✓[39m src/app/admin-page.test.tsx[2m > [22madmin: editing an event[2m > [22mvalidates on edit too, and sends nothing[32m 124[2mms[22m[39m
+ [32m✓[39m src/app/admin-page.test.tsx[2m > [22madmin: editing an event[2m > [22mshows a taken code under the code field and keeps the dialog open[32m 201[2mms[22m[39m
+ [32m✓[39m src/app/admin-page.test.tsx[2m > [22madmin: editing an event[2m > [22mcloses the form, shows the EVENT_STARTED message on the page and refreshes the table[33m 384[2mms[22m[39m
+ [32m✓[39m src/app/admin-page.test.tsx[2m > [22madmin: editing an event[2m > [22mcloses the form, shows the NOT_FOUND message on the page and refreshes the table[32m 213[2mms[22m[39m
+ [32m✓[39m src/app/admin-page.test.tsx[2m > [22madmin: editing an event[2m > [22mkeeps what was typed when the network fails[33m 304[2mms[22m[39m
+ [32m✓[39m src/app/admin-page.test.tsx[2m > [22madmin: editing an event[2m > [22mlocks the form while saving and sends one request on a double click[32m 175[2mms[22m[39m
+ [32m✓[39m src/app/admin-page.test.tsx[2m > [22madmin: editing an event[2m > [22mshows the server message under the field for a 422 and the banner for the rest[32m 134[2mms[22m[39m
+ [32m✓[39m src/app/admin-page.test.tsx[2m > [22madmin: adding seats[2m > [22mshows the event and its current seats, and asks for a number[32m 68[2mms[22m[39m
+ [32m✓[39m src/app/admin-page.test.tsx[2m > [22madmin: adding seats[2m > [22mposts the number to the add-seats endpoint, then shows the new total and refreshes the table[32m 235[2mms[22m[39m
+ [32m✓[39m src/app/admin-page.test.tsx[2m > [22madmin: adding seats[2m > [22muses the singular for one seat[32m 205[2mms[22m[39m
+ [32m✓[39m src/app/admin-page.test.tsx[2m > [22madmin: adding seats[2m > [22mrejects "" under the field and sends nothing[32m 181[2mms[22m[39m
+ [32m✓[39m src/app/admin-page.test.tsx[2m > [22madmin: adding seats[2m > [22mrejects "0" under the field and sends nothing[32m 267[2mms[22m[39m
+ [32m✓[39m src/app/admin-page.test.tsx[2m > [22madmin: adding seats[2m > [22mrejects "-5" under the field and sends nothing[32m 233[2mms[22m[39m
+ [32m✓[39m src/app/admin-page.test.tsx[2m > [22madmin: adding seats[2m > [22mrejects "1.5" under the field and sends nothing[32m 299[2mms[22m[39m
+ [32m✓[39m src/app/admin-page.test.tsx[2m > [22madmin: adding seats[2m > [22mrejects "abc" under the field and sends nothing[32m 238[2mms[22m[39m
+ [32m✓[39m src/app/admin-page.test.tsx[2m > [22madmin: adding seats[2m > [22mrejects "100001" under the field and sends nothing[32m 295[2mms[22m[39m
+ [32m✓[39m src/app/admin-page.test.tsx[2m > [22madmin: adding seats[2m > [22maccepts the largest allowed number[33m 304[2mms[22m[39m
+ [32m✓[39m src/app/admin-page.test.tsx[2m > [22madmin: adding seats[2m > [22mshows a server validation message under the field[33m 329[2mms[22m[39m
+ [32m✓[39m src/app/admin-page.test.tsx[2m > [22madmin: adding seats[2m > [22mcloses the dialog, shows the EVENT_STARTED message on the page and refreshes the table[32m 266[2mms[22m[39m
+ [32m✓[39m src/app/admin-page.test.tsx[2m > [22madmin: adding seats[2m > [22mcloses the dialog, shows the NOT_FOUND message on the page and refreshes the table[32m 262[2mms[22m[39m
+ [32m✓[39m src/app/admin-page.test.tsx[2m > [22madmin: adding seats[2m > [22mshows the 403 FORBIDDEN message in the dialog and keeps the number[32m 256[2mms[22m[39m
+ [32m✓[39m src/app/admin-page.test.tsx[2m > [22madmin: adding seats[2m > [22mshows the 500 INTERNAL message in the dialog and keeps the number[32m 207[2mms[22m[39m
+ [32m✓[39m src/app/admin-page.test.tsx[2m > [22madmin: adding seats[2m > [22mshows the 503 SERVICE_UNAVAILABLE message in the dialog and keeps the number[32m 262[2mms[22m[39m
+ [32m✓[39m src/app/admin-page.test.tsx[2m > [22madmin: adding seats[2m > [22msays it could not confirm the seats were added when the network fails, because retrying could add them twice[32m 232[2mms[22m[39m
+ [32m✓[39m src/app/admin-page.test.tsx[2m > [22madmin: adding seats[2m > [22mlocks the dialog while pending and sends one request on a double click[32m 245[2mms[22m[39m
+ [32m✓[39m src/app/admin-page.test.tsx[2m > [22madmin: adding seats[2m > [22msends the person to /login when the session ends[32m 260[2mms[22m[39m
+ [32m✓[39m src/app/admin-page.test.tsx[2m > [22madmin: deleting an event[2m > [22masks first, naming the event, and sends nothing when the person chooses Keep event[32m 196[2mms[22m[39m
+ [32m✓[39m src/app/admin-page.test.tsx[2m > [22madmin: deleting an event[2m > [22mdeletes the event, refreshes the table and says so[32m 184[2mms[22m[39m
+ [32m✓[39m src/app/admin-page.test.tsx[2m > [22madmin: deleting an event[2m > [22msays clearly that an event with bookings cannot be deleted, keeps it in the table and stops offering the delete[32m 203[2mms[22m[39m
+ [32m✓[39m src/app/admin-page.test.tsx[2m > [22madmin: deleting an event[2m > [22mtreats an event that is already gone as done: closes, tells the person and refreshes[32m 172[2mms[22m[39m
+ [32m✓[39m src/app/admin-page.test.tsx[2m > [22madmin: deleting an event[2m > [22mkeeps the dialog open with the 403 FORBIDDEN message so the person can try again[32m 140[2mms[22m[39m
+ [32m✓[39m src/app/admin-page.test.tsx[2m > [22madmin: deleting an event[2m > [22mkeeps the dialog open with the 500 INTERNAL message so the person can try again[32m 154[2mms[22m[39m
+ [32m✓[39m src/app/admin-page.test.tsx[2m > [22madmin: deleting an event[2m > [22mkeeps the dialog open with the 503 SERVICE_UNAVAILABLE message so the person can try again[32m 144[2mms[22m[39m
+ [32m✓[39m src/app/admin-page.test.tsx[2m > [22madmin: deleting an event[2m > [22mshows the network message and allows another try[32m 160[2mms[22m[39m
+ [32m✓[39m src/app/admin-page.test.tsx[2m > [22madmin: deleting an event[2m > [22mlocks the dialog while pending and sends one request on a double click[32m 206[2mms[22m[39m
+ [32m✓[39m src/app/admin-page.test.tsx[2m > [22madmin: deleting an event[2m > [22msends the person to /login when the session ends[32m 136[2mms[22m[39m
+ [32m✓[39m src/app/admin-page.test.tsx[2m > [22madmin: messages after an action[2m > [22mclears the last success message when the person starts another action[32m 230[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m14 passed[39m[22m[90m (14)[39m
+[2m      Tests [22m [1m[32m265 passed[39m[22m[90m (265)[39m
+[2m   Start at [22m 09:56:55
+[2m   Duration [22m 56.39s[2m (environment 42%, tests 35%, setup 15%, import 6%, transform 1%)[22m
+
+[2mEnvironment [22m [33mjsdom was created 14 times[39m[2m · 78.91s total, 42% of tracked time[22m
+[2m            [22m [2mcreate it once per worker with [22m[33mpool: 'vmThreads'[39m[2m (keeps per-file isolation) or [22m[33misolate: false[39m[2m (shares it across files)[22m
+[2m            [22m [2mlearn more: https://vitest.dev/guide/improving-performance#test-environments[22m
+

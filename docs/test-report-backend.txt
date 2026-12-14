@@ -1,0 +1,226 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\Ragha\Downloads\Incubyte-assessment\backend\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\Ragha\Downloads\Incubyte-assessment\backend
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.16.0, cov-7.1.0
+collecting ... collected 182 items
+
+tests/test_api_docs.py::test_api_docs_and_schema_are_available_outside_production PASSED [  0%]
+tests/test_api_docs.py::test_api_docs_and_schema_are_not_available_in_production PASSED [  1%]
+tests/test_auth.py::test_register_creates_a_user_without_returning_a_password_hash PASSED [  1%]
+tests/test_auth.py::test_register_normalizes_the_email_by_trimming_and_lowercasing PASSED [  2%]
+tests/test_auth.py::test_register_rejects_a_role_in_the_request_body PASSED [  2%]
+tests/test_auth.py::test_login_rejects_unknown_fields PASSED             [  3%]
+tests/test_auth.py::test_register_rejects_invalid_email_or_password[not-an-email-correct-password] PASSED [  3%]
+tests/test_auth.py::test_register_rejects_invalid_email_or_password[nul\x00@example.com-correct-password] PASSED [  4%]
+tests/test_auth.py::test_register_rejects_invalid_email_or_password[email2-correct-password] PASSED [  4%]
+tests/test_auth.py::test_register_rejects_invalid_email_or_password[user@example.com-abcdefg] PASSED [  5%]
+tests/test_auth.py::test_register_rejects_invalid_email_or_password[user@example.com-password4] PASSED [  6%]
+tests/test_auth.py::test_register_rejects_invalid_email_or_password[user@example.com-contains\x00nul] PASSED [  6%]
+tests/test_auth.py::test_validation_errors_never_echo_the_submitted_password PASSED [  7%]
+tests/test_auth.py::test_register_accepts_email_and_password_at_their_boundaries[email0-correct-password] PASSED [  7%]
+tests/test_auth.py::test_register_accepts_email_and_password_at_their_boundaries[user@example.com-aaaaaaaa] PASSED [  8%]
+tests/test_auth.py::test_register_accepts_email_and_password_at_their_boundaries[user@example.com-password2] PASSED [  8%]
+tests/test_auth.py::test_register_treats_trimmed_case_insensitive_email_as_taken PASSED [  9%]
+tests/test_auth.py::test_register_stores_the_password_with_argon2id PASSED [  9%]
+tests/test_auth.py::test_login_returns_a_bearer_token_and_the_registered_user PASSED [ 10%]
+tests/test_auth.py::test_login_uses_the_configured_token_lifetime PASSED [ 10%]
+tests/test_auth.py::test_login_hides_whether_the_email_or_password_was_wrong PASSED [ 11%]
+tests/test_auth.py::test_wrong_method_uses_the_not_found_error_format PASSED [ 12%]
+tests/test_auth.py::test_protected_routes_reject_invalid_tokens[bad-signature] PASSED [ 12%]
+tests/test_auth.py::test_protected_routes_reject_invalid_tokens[expired] PASSED [ 13%]
+tests/test_auth.py::test_protected_routes_reject_invalid_tokens[none-algorithm] PASSED [ 13%]
+tests/test_auth.py::test_protected_routes_reject_invalid_tokens[missing-subject] PASSED [ 14%]
+tests/test_auth.py::test_protected_routes_reject_invalid_tokens[missing-expiry] PASSED [ 14%]
+tests/test_auth.py::test_protected_routes_reject_invalid_tokens[non-integer-subject] PASSED [ 15%]
+tests/test_auth.py::test_protected_routes_reject_invalid_tokens[signed-with-another-secret] PASSED [ 15%]
+tests/test_auth.py::test_protected_routes_reject_a_malformed_authorization_header[Basic dXNlcjpwYXNz] PASSED [ 16%]
+tests/test_auth.py::test_protected_routes_reject_a_malformed_authorization_header[Bearer] PASSED [ 17%]
+tests/test_auth.py::test_protected_routes_reject_a_malformed_authorization_header[token-only] PASSED [ 17%]
+tests/test_auth.py::test_protected_routes_reject_a_token_for_a_deleted_user PASSED [ 18%]
+tests/test_auth.py::test_admin_guard_rejects_anonymous_and_regular_users_but_allows_admins PASSED [ 18%]
+tests/test_bookings.py::test_user_books_tickets_and_seats_drop PASSED    [ 19%]
+tests/test_bookings.py::test_booking_uses_the_price_at_booking_time_with_exact_decimals PASSED [ 19%]
+tests/test_bookings.py::test_booking_one_ticket_or_exactly_all_remaining_tickets_succeeds PASSED [ 20%]
+tests/test_bookings.py::test_booking_rejects_invalid_tickets_without_changing_state[body0] PASSED [ 20%]
+tests/test_bookings.py::test_booking_rejects_invalid_tickets_without_changing_state[body1] PASSED [ 21%]
+tests/test_bookings.py::test_booking_rejects_invalid_tickets_without_changing_state[body2] PASSED [ 21%]
+tests/test_bookings.py::test_booking_rejects_invalid_tickets_without_changing_state[body3] PASSED [ 22%]
+tests/test_bookings.py::test_booking_rejects_invalid_tickets_without_changing_state[body4] PASSED [ 23%]
+tests/test_bookings.py::test_booking_rejects_invalid_tickets_without_changing_state[body5] PASSED [ 23%]
+tests/test_bookings.py::test_booking_rejects_invalid_tickets_without_changing_state[body6] PASSED [ 24%]
+tests/test_bookings.py::test_booking_rejects_insufficient_seats_with_remaining_capacity PASSED [ 24%]
+tests/test_bookings.py::test_started_event_takes_priority_over_insufficient_seats PASSED [ 25%]
+tests/test_bookings.py::test_booking_rejects_at_the_exact_start_but_accepts_one_second_before PASSED [ 25%]
+tests/test_bookings.py::test_booking_checks_invalid_tickets_before_an_unknown_event PASSED [ 26%]
+tests/test_bookings.py::test_booking_unknown_event_anonymous_request_admin_and_repeat_booking PASSED [ 26%]
+tests/test_bookings_cancel.py::test_owner_cancels_a_booking_and_released_seats_can_be_booked PASSED [ 27%]
+tests/test_bookings_cancel.py::test_cancelling_twice_returns_conflict_and_seats_once PASSED [ 28%]
+tests/test_bookings_cancel.py::test_cancellation_hides_bookings_owned_by_another_user_even_from_admin PASSED [ 28%]
+tests/test_bookings_cancel.py::test_cancellation_rejects_a_started_event_without_changing_state PASSED [ 29%]
+tests/test_bookings_cancel.py::test_cancellation_uses_the_event_current_start_time PASSED [ 29%]
+tests/test_bookings_cancel.py::test_my_bookings_returns_only_own_confirmed_and_cancelled_bookings_newest_first PASSED [ 30%]
+tests/test_bookings_cancel.py::test_my_bookings_is_empty_for_new_user_and_requires_login PASSED [ 30%]
+tests/test_cli.py::test_create_admin_creates_an_admin_from_the_environment_password PASSED [ 31%]
+tests/test_cli.py::test_create_admin_is_a_no_op_for_an_existing_admin_and_refuses_a_user PASSED [ 31%]
+tests/test_cli.py::test_seed_demo_is_idempotent_and_creates_the_required_records PASSED [ 32%]
+tests/test_cli.py::test_cli_refuses_to_change_a_production_database[arguments0-environment0] PASSED [ 32%]
+tests/test_cli.py::test_cli_refuses_to_change_a_production_database[arguments1-environment1] PASSED [ 33%]
+tests/test_concurrency_schema.py::test_parallel_bookings_sell_only_available_seats PASSED [ 34%]
+tests/test_concurrency_schema.py::test_simultaneous_cancellations_return_seats_only_once PASSED [ 34%]
+tests/test_concurrency_schema.py::test_parallel_creates_with_one_code_return_conflicts_not_server_errors PASSED [ 35%]
+tests/test_concurrency_schema.py::test_parallel_add_seats_adds_every_request PASSED [ 35%]
+tests/test_concurrency_schema.py::test_database_rejects_invalid_direct_writes PASSED [ 36%]
+tests/test_concurrency_schema.py::test_migrations_rebuild_an_empty_database_without_model_drift PASSED [ 36%]
+tests/test_events_create.py::test_admin_creates_an_event_with_trimmed_text_and_normalized_price PASSED [ 37%]
+tests/test_events_create.py::test_create_event_requires_an_authenticated_admin PASSED [ 37%]
+tests/test_events_create.py::test_create_event_checks_the_login_and_role_before_the_input PASSED [ 38%]
+tests/test_events_create.py::test_create_event_rejects_a_duplicate_code_regardless_of_case PASSED [ 39%]
+tests/test_events_create.py::test_create_event_rejects_unknown_fields PASSED [ 39%]
+tests/test_events_create.py::test_create_event_rejects_invalid_fields[changes0] PASSED [ 40%]
+tests/test_events_create.py::test_create_event_rejects_invalid_fields[changes1] PASSED [ 40%]
+tests/test_events_create.py::test_create_event_rejects_invalid_fields[changes2] PASSED [ 41%]
+tests/test_events_create.py::test_create_event_rejects_invalid_fields[changes3] PASSED [ 41%]
+tests/test_events_create.py::test_create_event_rejects_invalid_fields[changes4] PASSED [ 42%]
+tests/test_events_create.py::test_create_event_rejects_invalid_fields[changes5] PASSED [ 42%]
+tests/test_events_create.py::test_create_event_rejects_invalid_fields[changes6] PASSED [ 43%]
+tests/test_events_create.py::test_create_event_rejects_invalid_fields[changes7] PASSED [ 43%]
+tests/test_events_create.py::test_create_event_rejects_invalid_fields[changes8] PASSED [ 44%]
+tests/test_events_create.py::test_create_event_rejects_invalid_fields[changes9] PASSED [ 45%]
+tests/test_events_create.py::test_create_event_rejects_invalid_fields[changes10] PASSED [ 45%]
+tests/test_events_create.py::test_create_event_rejects_invalid_fields[changes11] PASSED [ 46%]
+tests/test_events_create.py::test_create_event_rejects_invalid_fields[changes12] PASSED [ 46%]
+tests/test_events_create.py::test_create_event_rejects_invalid_fields[changes13] PASSED [ 47%]
+tests/test_events_create.py::test_create_event_rejects_invalid_fields[changes14] PASSED [ 47%]
+tests/test_events_create.py::test_create_event_rejects_invalid_fields[changes15] PASSED [ 48%]
+tests/test_events_create.py::test_create_event_rejects_invalid_fields[changes16] PASSED [ 48%]
+tests/test_events_create.py::test_create_event_rejects_invalid_fields[changes17] PASSED [ 49%]
+tests/test_events_create.py::test_create_event_rejects_invalid_fields[changes18] PASSED [ 50%]
+tests/test_events_create.py::test_create_event_rejects_invalid_fields[changes19] PASSED [ 50%]
+tests/test_events_create.py::test_create_event_rejects_invalid_fields[changes20] PASSED [ 51%]
+tests/test_events_create.py::test_create_event_rejects_invalid_fields[changes21] PASSED [ 51%]
+tests/test_events_create.py::test_create_event_rejects_invalid_fields[changes22] PASSED [ 52%]
+tests/test_events_create.py::test_create_event_rejects_invalid_fields[changes23] PASSED [ 52%]
+tests/test_events_create.py::test_create_event_rejects_invalid_fields[changes24] PASSED [ 53%]
+tests/test_events_create.py::test_create_event_accepts_a_start_one_second_after_now PASSED [ 53%]
+tests/test_events_create.py::test_create_event_accepts_every_category[concert] PASSED [ 54%]
+tests/test_events_create.py::test_create_event_accepts_every_category[conference] PASSED [ 54%]
+tests/test_events_create.py::test_create_event_accepts_every_category[sports] PASSED [ 55%]
+tests/test_events_create.py::test_create_event_accepts_every_category[theatre] PASSED [ 56%]
+tests/test_events_create.py::test_create_event_accepts_values_at_their_boundaries[changes0-expected0] PASSED [ 56%]
+tests/test_events_create.py::test_create_event_accepts_values_at_their_boundaries[changes1-expected1] PASSED [ 57%]
+tests/test_events_create.py::test_create_event_accepts_values_at_their_boundaries[changes2-expected2] PASSED [ 57%]
+tests/test_events_create.py::test_create_event_accepts_values_at_their_boundaries[changes3-expected3] PASSED [ 58%]
+tests/test_events_create.py::test_create_event_accepts_values_at_their_boundaries[changes4-expected4] PASSED [ 58%]
+tests/test_events_create.py::test_create_event_accepts_values_at_their_boundaries[changes5-expected5] PASSED [ 59%]
+tests/test_events_create.py::test_create_event_accepts_values_at_their_boundaries[changes6-expected6] PASSED [ 59%]
+tests/test_events_create.py::test_create_event_accepts_values_at_their_boundaries[changes7-expected7] PASSED [ 60%]
+tests/test_events_create.py::test_create_event_converts_a_non_utc_start_to_utc PASSED [ 60%]
+tests/test_events_list_search.py::test_list_requires_authentication_before_returning_events PASSED [ 61%]
+tests/test_events_list_search.py::test_list_returns_only_upcoming_events_ordered_by_start_then_id_and_keeps_sold_out PASSED [ 62%]
+tests/test_events_list_search.py::test_search_matches_q_name_and_venue_case_insensitively_with_literal_wildcards[q=evening-EVT-001] PASSED [ 62%]
+tests/test_events_list_search.py::test_search_matches_q_name_and_venue_case_insensitively_with_literal_wildcards[q=theatre-EVT-002] PASSED [ 63%]
+tests/test_events_list_search.py::test_search_matches_q_name_and_venue_case_insensitively_with_literal_wildcards[name=evening-EVT-001] PASSED [ 63%]
+tests/test_events_list_search.py::test_search_matches_q_name_and_venue_case_insensitively_with_literal_wildcards[venue=theatre-EVT-002] PASSED [ 64%]
+tests/test_events_list_search.py::test_search_matches_q_name_and_venue_case_insensitively_with_literal_wildcards[q=%25-EVT-003] PASSED [ 64%]
+tests/test_events_list_search.py::test_search_matches_q_name_and_venue_case_insensitively_with_literal_wildcards[q=_-EVT-004] PASSED [ 65%]
+tests/test_events_list_search.py::test_search_matches_q_name_and_venue_case_insensitively_with_literal_wildcards[q=%5C-EVT-005] PASSED [ 65%]
+tests/test_events_list_search.py::test_search_treats_a_blank_text_filter_as_no_filter[q] PASSED [ 66%]
+tests/test_events_list_search.py::test_search_treats_a_blank_text_filter_as_no_filter[name] PASSED [ 67%]
+tests/test_events_list_search.py::test_search_treats_a_blank_text_filter_as_no_filter[venue] PASSED [ 67%]
+tests/test_events_list_search.py::test_search_rejects_text_filters_longer_than_100_characters[q] PASSED [ 68%]
+tests/test_events_list_search.py::test_search_rejects_text_filters_longer_than_100_characters[name] PASSED [ 68%]
+tests/test_events_list_search.py::test_search_rejects_text_filters_longer_than_100_characters[venue] PASSED [ 69%]
+tests/test_events_list_search.py::test_search_filters_by_category_inclusive_date_and_price_ranges_and_combines_them PASSED [ 69%]
+tests/test_events_list_search.py::test_search_rejects_invalid_filters[category=festival] PASSED [ 70%]
+tests/test_events_list_search.py::test_search_rejects_invalid_filters[date_from=not-a-date] PASSED [ 70%]
+tests/test_events_list_search.py::test_search_rejects_invalid_filters[date_to=2026-06-31] PASSED [ 71%]
+tests/test_events_list_search.py::test_search_rejects_invalid_filters[date_from=2026-06-04&date_to=2026-06-03] PASSED [ 71%]
+tests/test_events_list_search.py::test_search_rejects_invalid_filters[price_min=-0.01] PASSED [ 72%]
+tests/test_events_list_search.py::test_search_rejects_invalid_filters[price_max=3.456] PASSED [ 73%]
+tests/test_events_list_search.py::test_search_rejects_invalid_filters[price_min=20.00&price_max=19.99] PASSED [ 73%]
+tests/test_events_list_search.py::test_search_returns_an_empty_list_when_nothing_matches PASSED [ 74%]
+tests/test_events_list_search.py::test_list_and_an_unfiltered_search_return_the_same_events PASSED [ 74%]
+tests/test_events_manage.py::test_admin_updates_an_event_as_a_full_replacement PASSED [ 75%]
+tests/test_events_manage.py::test_update_rejects_another_events_code_but_allows_its_own PASSED [ 75%]
+tests/test_events_manage.py::test_update_rejects_unknown_seat_and_invalid_fields[changes0] PASSED [ 76%]
+tests/test_events_manage.py::test_update_rejects_unknown_seat_and_invalid_fields[changes1] PASSED [ 76%]
+tests/test_events_manage.py::test_update_rejects_unknown_seat_and_invalid_fields[changes2] PASSED [ 77%]
+tests/test_events_manage.py::test_update_rejects_unknown_seat_and_invalid_fields[changes3] PASSED [ 78%]
+tests/test_events_manage.py::test_update_rejects_unknown_seat_and_invalid_fields[changes4] PASSED [ 78%]
+tests/test_events_manage.py::test_update_rejects_unknown_seat_and_invalid_fields[changes5] PASSED [ 79%]
+tests/test_events_manage.py::test_update_rejects_started_event_and_a_past_replacement_start PASSED [ 79%]
+tests/test_events_manage.py::test_update_does_not_change_an_existing_booking_total PASSED [ 80%]
+tests/test_events_manage.py::test_admin_deletes_an_event_without_bookings PASSED [ 80%]
+tests/test_events_manage.py::test_delete_rejects_an_event_with_any_booking[confirmed] PASSED [ 81%]
+tests/test_events_manage.py::test_delete_rejects_an_event_with_any_booking[cancelled] PASSED [ 81%]
+tests/test_events_manage.py::test_add_seats_increments_a_sold_out_event PASSED [ 82%]
+tests/test_events_manage.py::test_add_seats_rejects_invalid_amounts[0] PASSED [ 82%]
+tests/test_events_manage.py::test_add_seats_rejects_invalid_amounts[-1] PASSED [ 83%]
+tests/test_events_manage.py::test_add_seats_rejects_invalid_amounts[100001] PASSED [ 84%]
+tests/test_events_manage.py::test_add_seats_rejects_invalid_amounts[1.5] PASSED [ 84%]
+tests/test_events_manage.py::test_add_seats_rejects_invalid_amounts[2] PASSED [ 85%]
+tests/test_events_manage.py::test_add_seats_rejects_invalid_amounts[True] PASSED [ 85%]
+tests/test_events_manage.py::test_add_seats_rejects_invalid_amounts[None] PASSED [ 86%]
+tests/test_events_manage.py::test_add_seats_rejects_a_started_event PASSED [ 86%]
+tests/test_events_manage.py::test_manage_endpoints_require_admin_and_report_missing_events[/api/events/999-put-body0] PASSED [ 87%]
+tests/test_events_manage.py::test_manage_endpoints_require_admin_and_report_missing_events[/api/events/999-delete-None] PASSED [ 87%]
+tests/test_events_manage.py::test_manage_endpoints_require_admin_and_report_missing_events[/api/events/999/add-seats-post-body2] PASSED [ 88%]
+tests/test_foundation.py::test_unknown_route_uses_the_error_format PASSED [ 89%]
+tests/test_foundation.py::test_validation_error_uses_the_error_format PASSED [ 89%]
+tests/test_foundation.py::test_unexpected_error_uses_a_generic_error_format PASSED [ 90%]
+tests/test_foundation.py::test_api_documentation_routes_are_not_served[/docs] PASSED [ 90%]
+tests/test_foundation.py::test_api_documentation_routes_are_not_served[/redoc] PASSED [ 91%]
+tests/test_foundation.py::test_api_documentation_routes_are_not_served[/openapi.json] PASSED [ 91%]
+tests/test_foundation.py::test_unexpected_error_is_logged_without_reaching_the_response PASSED [ 92%]
+tests/test_foundation.py::test_validation_error_fields_contain_only_location_and_message PASSED [ 92%]
+tests/test_foundation.py::test_health_returns_service_unavailable_when_database_cannot_be_reached PASSED [ 93%]
+tests/test_foundation.py::test_startup_rejects_invalid_required_configuration[DATABASE_URL-None-DATABASE_URL] PASSED [ 93%]
+tests/test_foundation.py::test_startup_rejects_invalid_required_configuration[JWT_SECRET-None-JWT_SECRET] PASSED [ 94%]
+tests/test_foundation.py::test_startup_rejects_invalid_required_configuration[JWT_SECRET-short-JWT_SECRET] PASSED [ 95%]
+tests/test_foundation.py::test_startup_rejects_invalid_required_configuration[JWT_EXPIRES_MINUTES-0-JWT_EXPIRES_MINUTES] PASSED [ 95%]
+tests/test_foundation.py::test_startup_rejects_invalid_required_configuration[JWT_EXPIRES_MINUTES--5-JWT_EXPIRES_MINUTES] PASSED [ 96%]
+tests/test_foundation.py::test_startup_rejects_invalid_required_configuration[JWT_EXPIRES_MINUTES-soon-JWT_EXPIRES_MINUTES] PASSED [ 96%]
+tests/test_foundation.py::test_startup_rejects_invalid_required_configuration[JWT_SECRET-replace-with-a-secret-of-at-least-32-bytes-JWT_SECRET] PASSED [ 97%]
+tests/test_health.py::test_health_returns_ok PASSED                      [ 97%]
+tests/test_register_name.py::test_register_stores_the_trimmed_full_name_and_login_returns_it PASSED [ 98%]
+tests/test_register_name.py::test_register_without_a_full_name_still_works PASSED [ 98%]
+tests/test_register_name.py::test_register_rejects_a_full_name_over_100_characters PASSED [ 99%]
+tests/test_register_name.py::test_register_rejects_a_nul_character_in_the_full_name PASSED [100%]
+
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\Ragha\Downloads\Incubyte-assessment\backend\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+tests/test_concurrency_schema.py::test_parallel_bookings_sell_only_available_seats
+tests/test_concurrency_schema.py::test_parallel_creates_with_one_code_return_conflicts_not_server_errors
+  C:\Users\Ragha\Downloads\Incubyte-assessment\backend\.venv\Lib\site-packages\pydantic\_internal\_generate_schema.py:2422: UnsupportedFieldAttributeWarning: The 'alias' attribute with value 'event_id' was provided to the `Field()` function, which has no effect in the context it was used. 'alias' is field-specific metadata, and can only be attached to a model field using `Annotated` metadata or by assignment. This may have happened because an `Annotated` type alias using the `type` statement was used, or if the `Field()` function was attached to a single member of a union type.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=============================== tests coverage ================================
+______________ coverage: platform win32, python 3.13.18-final-0 _______________
+
+Name                     Stmts   Miss  Cover   Missing
+------------------------------------------------------
+app\__init__.py              0      0   100%
+app\auth.py                 70      1    99%   54
+app\cli.py                  94      2    98%   31, 165
+app\clock.py                11      1    91%   11
+app\db.py                   17      0   100%
+app\errors.py               91      1    99%   148
+app\events.py              126      2    98%   115, 156
+app\health.py                9      0   100%
+app\main.py                 35      0   100%
+app\models.py               38      0   100%
+app\routes_auth.py          16      0   100%
+app\routes_bookings.py      20      0   100%
+app\routes_events.py        38      0   100%
+app\schemas.py             158      0   100%
+app\settings.py             23      0   100%
+------------------------------------------------------
+TOTAL                      746      7    99%
+================= 182 passed, 3 warnings in 121.04s (0:02:01) =================

@@ -8,7 +8,7 @@ Built by Raghabendra K. Shah.
 
 ## Live demo
 
-- App: https://almanac-web-7k0oq.onrender.com/
+- App: https://almanac-web-7k0q.onrender.com/
 - API health check: https://almanac-api-xiwv.onrender.com/api/health
 
 Log in with the demo accounts listed under [Demo credentials](#demo-credentials). They are public and only meant for trying the app. The backend runs on Render's free plan, so the first request after a quiet period can take about a minute while it wakes up. The interactive API docs are switched off on the live site (they are on in development).
